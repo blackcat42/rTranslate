@@ -52,7 +52,7 @@ impl PRNNService for WP {
                             //dbg!(&p_file);
                             for item in p_files.iter() {
                                 dbg!(&item);
-                                app_sender.send(AppEvent::PRNNSave((src_id, "prnn_wiki".to_string(), item.clone() )));
+                                app_sender.send(AppEvent::SavePRNN((src_id, "prnn_wiki".to_string(), item.clone() )));
                             }
                             if let Some (str1) = p_files.get(0) {
                                 //dbg!(&str1);

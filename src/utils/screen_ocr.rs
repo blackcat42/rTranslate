@@ -47,6 +47,8 @@ pub struct ScreenOCR {
     overlay_win: DoubleWindow,
     app_sender: fltk::app::Sender<AppEvent>,
     checkbox_ocr_append: fltk::button::CheckButton,
+    //checkbox_ocr_save: fltk::button::CheckButton,
+    checkbox_ocr_autostart: fltk::button::CheckButton,
     choice_ocr_model: fltk::menu::Choice,
     btn_ocr: fltk::button::Button,
 
@@ -81,7 +83,7 @@ impl ScreenOCR {
         win.hide();
 
 
-        let mut overlay_win = fltk::window::Window::default().with_size(ui_scale(550), ui_scale(200));
+        let mut overlay_win = fltk::window::Window::default().with_size(ui_scale(700), ui_scale(200));
 
         let mut frame_wrapper = fltk::group::Flex::default().column().size_of_parent();
         frame_wrapper.set_margins(ui_scale(3),ui_scale(3),ui_scale(3),ui_scale(3));
@@ -116,7 +118,13 @@ impl ScreenOCR {
         let mut flex_buttons = group::Flex::default().row();
         let checkbox_ocr_append = button::CheckButton::default().with_label("Keep previous text")
             .with_align(fltk::enums::Align::Inside | fltk::enums::Align::Left | fltk::enums::Align::ImageNextToText);
-        flex_buttons.fixed(&checkbox_ocr_append, ui_scale(150));
+        flex_buttons.fixed(&checkbox_ocr_append, ui_scale(160));
+        // let checkbox_ocr_save = button::CheckButton::default().with_label("Save to history before exit")
+        //     .with_align(fltk::enums::Align::Inside | fltk::enums::Align::Left | fltk::enums::Align::ImageNextToText);
+        // flex_buttons.fixed(&checkbox_ocr_save, ui_scale(150));
+        let checkbox_ocr_autostart = button::CheckButton::default().with_label("Auto start")
+            .with_align(fltk::enums::Align::Inside | fltk::enums::Align::Left | fltk::enums::Align::ImageNextToText);
+        flex_buttons.fixed(&checkbox_ocr_autostart, ui_scale(80));
 
         fltk::frame::Frame::default();
         let mut choice_ocr_model = fltk::menu::Choice::default().with_label("Model:").with_align(fltk::enums::Align::Left);
@@ -142,13 +150,15 @@ impl ScreenOCR {
         let mut flex_buttons_wrapper2 = group::Flex::default().column();
         flex_buttons_wrapper2.set_margins(ui_scale(15), 0, ui_scale(15), 0);
         let flex_buttons2 = group::Flex::default().row();
-        let mut btn_ocr = button::Button::new(0, ui_scale(15), ui_scale(100), ui_scale(40), "Run OCR")
+        let mut btn_ocr = button::Button::new(0, ui_scale(15), ui_scale(80), ui_scale(40), "Run OCR")
             .with_align(fltk::enums::Align::Center | fltk::enums::Align::ImageNextToText);
-        let mut btn_copy = button::Button::new(0, ui_scale(15), ui_scale(100), ui_scale(40), "Copy")
+        let mut btn_copy = button::Button::new(0, ui_scale(15), ui_scale(80), ui_scale(40), "Copy")
             .with_align(fltk::enums::Align::Center | fltk::enums::Align::ImageNextToText);
         let mut btn_translate = button::Button::new(0, ui_scale(15), ui_scale(100), ui_scale(40), "Translate")
             .with_align(fltk::enums::Align::Center | fltk::enums::Align::ImageNextToText);
-        let mut btn_exit = button::Button::new(0, ui_scale(15), ui_scale(100), ui_scale(40), "Exit (Esc)")
+        let mut btn_save = button::Button::new(0, ui_scale(15), ui_scale(80), ui_scale(40), "Save to history")
+            .with_align(fltk::enums::Align::Center | fltk::enums::Align::ImageNextToText);
+        let mut btn_exit = button::Button::new(0, ui_scale(15), ui_scale(80), ui_scale(40), "Exit (Esc)")
             .with_align(fltk::enums::Align::Center | fltk::enums::Align::ImageNextToText);
         flex_buttons2.end();
         flex2.fixed(&flex_buttons_wrapper2, ui_scale(25));
@@ -207,6 +217,12 @@ impl ScreenOCR {
                 app_sender.send(AppEvent::TranslateText(ocr_text_buf.text(), false, true));
             }
         });
+        btn_save.set_callback({
+            let ocr_text_buf = ocr_text_buf.clone();
+            move |_| {
+                app_sender.send(AppEvent::SaveSrcText(ocr_text_buf.text()));
+            }
+        });
         btn_exit.set_callback({
             //let win = win.clone();
             move |_| {
@@ -260,6 +276,8 @@ impl ScreenOCR {
             ocr_text_buf,
             //ocr_waiting_buf,
             checkbox_ocr_append,
+            //checkbox_ocr_save,
+            checkbox_ocr_autostart,
             choice_ocr_model,
             btn_ocr
         }
@@ -293,7 +311,7 @@ impl ScreenOCR {
             app::delete_widget(old_widget.frame.clone());
         }
 
-        self.img = Some(MaskableImage::new(0, 0, screen_w as i32, screen_h as i32, Some(image), self.app_sender, self.win.clone(), self.overlay_win.clone()));
+        self.img = Some(MaskableImage::new(0, 0, screen_w as i32, screen_h as i32, Some(image), self.app_sender, self.win.clone(), self.overlay_win.clone(), self.checkbox_ocr_autostart.clone()));
 
         if let Some(ref new_widget) = self.img {
             self.win_screenshot_wrapper.add(&new_widget.frame);
@@ -332,7 +350,7 @@ impl ScreenOCR {
     }
 
     pub fn run_ocr(&mut self) -> Result<()> {
-
+        std::thread::sleep(std::time::Duration::from_millis(100));
         if !is_win7_or_greater() {
             return self.run_ocr_winxp();
         }
@@ -603,6 +621,10 @@ impl ScreenOCR {
 
     pub fn clear(&mut self) {
         self.terminate();
+        // if self.checkbox_ocr_save.is_checked() {
+        //     let t = self.ocr_text_buf.text();
+        //     self.app_sender.send(AppEvent::SaveSrcText(t));
+        // }
         if let Some(ref old_widget) = self.img {
             self.win.remove(&old_widget.frame);
             app::delete_widget(old_widget.frame.clone());
@@ -695,7 +717,7 @@ pub struct MaskableImage {
 }
 
 impl MaskableImage {
-    pub fn new(x: i32, y: i32, w: i32, h: i32, img_path: Option<image::RgbaImage>, s: fltk::app::Sender<AppEvent>, mut main_win: DoubleWindow, mut overlay_win: DoubleWindow) -> Self {
+    pub fn new(x: i32, y: i32, w: i32, h: i32, img_path: Option<image::RgbaImage>, s: fltk::app::Sender<AppEvent>, mut main_win: DoubleWindow, mut overlay_win: DoubleWindow, autostart: fltk::button::CheckButton) -> Self {
 
         let mut sb = MaskableImage {
             frame: fltk::frame::Frame::new(x,y,w,h,"")
@@ -739,6 +761,7 @@ impl MaskableImage {
             let s_clone = s;
             let mut rgc = rgb_image.clone();
             //let (ex,ey) = app::event_coords();
+            let mut should_start = false;
 
             match ev {
                 enums::Event::KeyDown => {
@@ -811,6 +834,11 @@ impl MaskableImage {
                         overlay_win.show();
                         let _ = overlay_win.take_focus();
                     }
+
+                    if autostart.is_checked() {
+                        should_start = true;
+                    }
+                    
                 }
 
                 fltk::enums::Event::Drag =>{
@@ -894,6 +922,11 @@ impl MaskableImage {
                 }
             });
             t.redraw();
+            if should_start {
+                fltk::app::add_timeout3(0.3, move |_handle| {
+                    s.send(AppEvent::OCRun);
+                });
+            }
             true
         });
 

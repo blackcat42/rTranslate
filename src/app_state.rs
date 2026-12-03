@@ -1003,15 +1003,14 @@ impl AppState {
         }
         if let Some(db) = db_ref {
             db.execute(
+                "UPDATE src SET updated_at = unixepoch() WHERE id = ?1",
+                params![src_id],
+            )?;
+            db.execute(
                 "REPLACE INTO transl (src_id, transl_service_uid, src, target, text) VALUES (?1, ?2, ?3, ?4, ?5)",
                 params![src_id, tr_uid, src, target, translation_text],
             )?;
             dprintln!("transl inserted/replaced");
-
-            db.execute(
-                "UPDATE src SET updated_at = unixepoch() WHERE id = ?1",
-                params![src_id],
-            )?;
             
             Ok(db.last_insert_rowid()) //TODO: RETURNING clause
         } else {
@@ -1031,6 +1030,10 @@ impl AppState {
             //let selected_translator = selected_translator;
             //let src = src.as_ref();
             //let target = target.as_ref();
+            db.execute(
+                "UPDATE src SET updated_at = unixepoch() WHERE id = ?1",
+                params![src_id],
+            )?;
             if let Some(src) = src && let Some(target) = target {
                 db.execute(
                     "REPLACE INTO dict (src_id, dict_service_uid, src, target, text) VALUES (?1, ?2, ?3, ?4, ?5)",
@@ -1041,11 +1044,7 @@ impl AppState {
                     "REPLACE INTO dict (src_id, dict_service_uid, src, target, text) VALUES (?1, ?2, 'undefined', 'undefined', ?3)",
                     params![src_id, dict_uid, text],
                 )?;
-            }
-            db.execute(
-                "UPDATE src SET updated_at = unixepoch() WHERE id = ?1",
-                params![src_id],
-            )?;
+            } 
                         
             dprintln!("dict inserted/replaced");
             Ok(db.last_insert_rowid())//TODO: RETURNING clause
@@ -1101,7 +1100,7 @@ impl AppState {
                 }
                 Err(_) => {
                     db.execute(
-                        "INSERT INTO src (text, hash) VALUES (?1, ?2)",
+                        "INSERT INTO src (text, hash, updated_at) VALUES (?1, ?2, unixepoch())",
                         params![text, hash],
                     )?;
                     dprintln!("src inserted");

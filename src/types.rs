@@ -29,6 +29,7 @@ pub enum TrayEvent {
 pub enum AppEvent {
     HotKey(GlobalHotKeyEvent),
     TrayMenuEvent(TrayEvent),
+    
     OCRInit,
     OCRDrop,
     OCRSuccess(String),
@@ -36,9 +37,10 @@ pub enum AppEvent {
     OCRun,
 
     //TODO:
+    SaveSrcText(String),
     SaveTranslation(TranslResult),
     SaveDictEntry(DictResult),
-    PRNNSave((i64, String, String)),
+    SavePRNN((i64, String, String)),
     ToggleFav(bool),
 
     TranslateText(String, bool, bool),

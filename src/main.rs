@@ -665,11 +665,15 @@ fn main() {
                     }
 
                     AppEvent::TTString(s, v) => {
-                        let _ = app_state.run_tts(s, v);
+                        if let Err(e) = app_state.run_tts(s, v) {
+                            app_message(&e.to_string());
+                        }
                     }
 
                     AppEvent::OCRInit => {
-                        let _ = screen_ocr.process_image();
+                        if let Err(e) = screen_ocr.process_image() {
+                            app_message(&e.to_string());
+                        }
                     }
                     AppEvent::OCRDrop => {
                         screen_ocr.clear();
@@ -678,7 +682,9 @@ fn main() {
                         screen_ocr.update_crop(crop);
                     }
                     AppEvent::OCRun => {
-                        let _ = screen_ocr.run_ocr();
+                        if let Err(e) = screen_ocr.run_ocr() {
+                            app_message(&e.to_string());
+                        }
                     }
                     AppEvent::OCRSuccess(s) => {
                         screen_ocr.set_ocr_results(s);
@@ -690,7 +696,7 @@ fn main() {
                             app_sender.send(AppEvent::SetReady(Some(error.to_string()), true));
                         }
                     }
-                    AppEvent::PRNNSave((src_id, prnn_service_uid, filename)) => {
+                    AppEvent::SavePRNN((src_id, prnn_service_uid, filename)) => {
                         let _file = app_state.insert_prnn(src_id, &prnn_service_uid, &filename);
                         //if let Ok(file) = file {
                             //let filename = format!("{}.ogg", file);
@@ -753,6 +759,10 @@ fn main() {
                                 .expect("err");
                             std::process::exit(0);
                         }
+                    }
+                    AppEvent::SaveSrcText(s) => {
+                        let _ = app_state.insert_src(&s);
+                        let _ = app_state.update_history_browser();
                     }
                 }
             } else {
