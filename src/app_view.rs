@@ -64,7 +64,7 @@ pub struct AppView {
     pub src_dict_buf: text::TextBuffer,
     pub translation_buf: text::TextBuffer,
     translation_buf_h: text::TextBuffer,
-    dict_buf: text::TextBuffer,
+    pub dict_buf: text::TextBuffer,
     dict_buf_h: text::TextBuffer,
     waiting_buf: text::TextBuffer,
     error_buf: text::TextBuffer,

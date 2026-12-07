@@ -33,6 +33,7 @@ use crate::utils::helpers::{
 };
 use crate::utils::widgets::IconExt;
 use crate::utils::helpers::ui_scale;
+use crate::utils::toast::show_toast;
 use super::GLOBAL_SETTINGS;
 //use super::UICONFIG;
 
@@ -209,6 +210,7 @@ impl ScreenOCR {
             let ocr_text_buf = ocr_text_buf.clone();
             move |_| {
                 fltk::app::copy(&ocr_text_buf.text());
+                show_toast("Copied");
             }
         });
         btn_translate.set_callback({
@@ -221,6 +223,7 @@ impl ScreenOCR {
             let ocr_text_buf = ocr_text_buf.clone();
             move |_| {
                 app_sender.send(AppEvent::SaveSrcText(ocr_text_buf.text()));
+                show_toast("Saved");
             }
         });
         btn_exit.set_callback({
@@ -350,7 +353,7 @@ impl ScreenOCR {
     }
 
     pub fn run_ocr(&mut self) -> Result<()> {
-        std::thread::sleep(std::time::Duration::from_millis(100));
+        //std::thread::sleep(std::time::Duration::from_millis(100));
         if !is_win7_or_greater() {
             return self.run_ocr_winxp();
         }

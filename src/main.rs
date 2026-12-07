@@ -746,7 +746,11 @@ fn main() {
                         if !is_dict {
                             let transl_text = app_view.translation_buf.text();
                             app::copy(&transl_text);
+                        } else {
+                            let text = app_view.dict_buf.text();
+                            app::copy(&text);
                         }
+                        utils::toast::show_toast("Copied");
                     }
                     AppEvent::WriteSettingsAndRestart(s) => {
                         //settings::app_settings::write(s);
