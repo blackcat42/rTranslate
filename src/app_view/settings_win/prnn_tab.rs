@@ -165,7 +165,7 @@ impl PRNNTab {
         bind_checkbox_clbck(
             &mut self.input_use_proxy, 
             data_prnn.clone(), 
-            self.browser.value(), 
+            self.browser.clone(), 
             |item, v| item.use_proxy = v
         );
                     
@@ -192,7 +192,7 @@ impl PRNNTab {
         bind_checkbox_clbck(
             &mut self.input_enabled,
             data_prnn.clone(), 
-            self.browser.value(), 
+            self.browser.clone(), 
             |item, v| item.enabled = v
         );
         bind_input_clbck(

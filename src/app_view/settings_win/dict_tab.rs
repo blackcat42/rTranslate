@@ -174,13 +174,13 @@ impl DictTab {
             bind_checkbox_clbck(
                 &mut self.input_use_proxy, 
                 data_dict.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.use_proxy = v
             );
             bind_checkbox_clbck(
                 &mut self.input_cookies, 
                 data_dict.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.cookies = v
             );
 
@@ -206,7 +206,7 @@ impl DictTab {
             bind_checkbox_clbck(
                 &mut self.input_enabled,
                 data_dict.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.enabled = v
             );
             bind_input_clbck(

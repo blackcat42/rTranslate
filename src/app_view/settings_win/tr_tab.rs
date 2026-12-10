@@ -299,49 +299,49 @@ impl TrTab {
             bind_checkbox_clbck(
                 &mut self.input_use_proxy, 
                 data_tr.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.use_proxy = v
             );
             bind_checkbox_clbck(
                 &mut self.input_cookies, 
                 data_tr.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.cookies = v
             );
             bind_checkbox_clbck(
                 &mut self.input_markdown, 
                 data_tr.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.markdown = v
             );
             bind_checkbox_clbck(
                 &mut self.input_stream, 
                 data_tr.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.stream = v
             );
             bind_checkbox_clbck(
                 &mut self.input_force_split_view, 
                 data_tr.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.force_split_view = v
             );
             bind_checkbox_clbck(
                 &mut self.input_supports_language_detection, 
                 data_tr.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.supports_language_detection = v
             );
             bind_checkbox_clbck(
                 &mut self.input_reload_if_lang_changed, 
                 data_tr.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.reload_if_lang_changed = v
             );
             bind_checkbox_clbck(
                 &mut self.input_api_key_requied, 
                 data_tr.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.api_key_requied = v
             );
                         
@@ -368,7 +368,7 @@ impl TrTab {
             bind_checkbox_clbck(
                 &mut self.input_enabled, 
                 data_tr.clone(), 
-                self.browser.value(), 
+                self.browser.clone(), 
                 |item, v| item.enabled = v
             );
             bind_input_clbck(

@@ -244,13 +244,13 @@ impl TTSTab {
         bind_checkbox_clbck(
             &mut self.input_use_proxy, 
             data_tts.clone(), 
-            self.browser.value(), 
+            self.browser.clone(), 
             |item, v| item.use_proxy = v
         );
         bind_checkbox_clbck(
             &mut self.input_api_key_requied, 
             data_tts.clone(), 
-            self.browser.value(), 
+            self.browser.clone(), 
             |item, v| item.api_key_requied = v
         );
                     
@@ -277,7 +277,7 @@ impl TTSTab {
         bind_checkbox_clbck(
             &mut self.input_enabled,
             data_tts.clone(), 
-            self.browser.value(), 
+            self.browser.clone(), 
             |item, v| item.enabled = v
         );
         bind_input_clbck(

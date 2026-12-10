@@ -239,16 +239,18 @@ fn bind_input_clbck<T, B, F>(
 }
 
 
-fn bind_checkbox_clbck<T, F>(
+fn bind_checkbox_clbck<T, B, F>(
     input: &mut fltk::button::CheckButton,
     data: Rc<RefCell<Vec<T>>>,
-    idx: i32,
+    mut browser: B,
     setter: F
 ) where
     T: 'static,
+    B: BrowserExt + 'static,
     F: Fn(&mut T, bool) + 'static,
 {
     input.set_callback(move |i| {
+        let idx = browser.value();
         let value = i.value();
         if idx > 0 {
             let mut items = data.borrow_mut();
