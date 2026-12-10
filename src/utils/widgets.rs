@@ -136,7 +136,7 @@ impl IconExt for Button {
 }
 
 
-
+#[allow(unused)]
 pub trait AutoHeightExt {
     fn adjust_height_in_flex(&mut self);
 }

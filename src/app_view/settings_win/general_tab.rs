@@ -42,7 +42,8 @@ pub struct GeneralTab {
     ui_no_tooltips: fltk::button::CheckButton,
     ui_tts_button_dropdown: fltk::button::CheckButton,
     ui_prnn_button_dropdown: fltk::button::CheckButton,
-    ui_copy_button_action: fltk::input::IntInput,
+    ui_hide_after_copy: fltk::button::CheckButton,
+    ui_show_replace_btn: fltk::button::CheckButton,
 
     hotkeys_translate_hotkey: Input,
     hotkeys_dict_hotkey: Input,
@@ -229,10 +230,15 @@ impl GeneralTab {
             let ui_prnn_button_dropdown = fltk::button::CheckButton::default().with_label("  Pronunciations button dropdown");
             form_ui.fixed(&ui_prnn_button_dropdown, 25);
 
-            let ui_copy_button_action = fltk::input::IntInput::default().with_label("Copy button action: ");
-            let ui_copy_button_action_c = fltk::frame::Frame::default().with_align(fltk::enums::Align::Inside | fltk::enums::Align::LeftTop).with_label(t!(s_copy_button_action_c));
-            form_ui.fixed(&ui_copy_button_action_c, 20);
-            form_ui.fixed(&ui_copy_button_action, 20);
+            // let ui_copy_button_action = fltk::input::IntInput::default().with_label("Copy button action: ");
+            // let ui_copy_button_action_c = fltk::frame::Frame::default().with_align(fltk::enums::Align::Inside | fltk::enums::Align::LeftTop).with_label(t!(s_copy_button_action_c));
+            // form_ui.fixed(&ui_copy_button_action_c, 20);
+            // form_ui.fixed(&ui_copy_button_action, 20);
+
+            let ui_hide_after_copy = fltk::button::CheckButton::default().with_label("  Hide popup after copy/replace");
+            form_ui.fixed(&ui_hide_after_copy, 25);
+            let ui_show_replace_btn = fltk::button::CheckButton::default().with_label("  Show replace button");
+            form_ui.fixed(&ui_show_replace_btn, 25);
 
             form_ui.end();
             tab_general_ui.end();
@@ -371,7 +377,8 @@ impl GeneralTab {
                 ui_no_tooltips,
                 ui_tts_button_dropdown,
                 ui_prnn_button_dropdown,
-                ui_copy_button_action,
+                ui_hide_after_copy,
+                ui_show_replace_btn,
 
                 hotkeys_translate_hotkey,
                 hotkeys_dict_hotkey,
@@ -484,7 +491,8 @@ impl GeneralTab {
                 self.ui_no_tooltips.set_value(data_all.borrow().no_tooltips);
                 self.ui_tts_button_dropdown.set_value(data_all.borrow().tts_button_dropdown);
                 self.ui_prnn_button_dropdown.set_value(data_all.borrow().prnn_button_dropdown);
-                self.ui_copy_button_action.set_value(&data_all.borrow().copy_button_action.to_string());
+                self.ui_hide_after_copy.set_value(data_all.borrow().hide_after_copy);
+                self.ui_show_replace_btn.set_value(data_all.borrow().show_replace_btn);
 
                 self.ui_enable_fltk_dpi_scaling.set_callback({
                     let data = data_all.clone();                
@@ -559,10 +567,16 @@ impl GeneralTab {
                         data.borrow_mut().prnn_button_dropdown = i.value();                   
                     }
                 });
-                self.ui_copy_button_action.set_callback({
-                    let data = data_all.clone();
+                self.ui_hide_after_copy.set_callback({
+                    let data = data_all.clone();                
                     move |i| {
-                        data.borrow_mut().copy_button_action = i.value().parse::<i32>().unwrap_or(1);                   
+                        data.borrow_mut().hide_after_copy = i.value();                   
+                    }
+                });
+                self.ui_show_replace_btn.set_callback({
+                    let data = data_all.clone();                
+                    move |i| {
+                        data.borrow_mut().show_replace_btn = i.value();                   
                     }
                 });
 
@@ -719,7 +733,7 @@ impl GeneralTab {
                         if let Err(e) = fancy_regex::Regex::new(&pattern) {
                             crate::utils::helpers::app_message(&e.to_string());
                         } else {
-                            data.borrow_mut().re_str_find = pattern;
+                            data.borrow_mut().re_str_find = pattern.to_owned();
                         }
                     }
                 });

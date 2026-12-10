@@ -35,6 +35,7 @@
     //POPUP WINDOW
     "close": "Close",
     "copy": "Copy",
+    "replace": "Replace",
     //"add_to_fav", 
     //"remove_from_fav",
     "refresh": "Refresh",

@@ -14,7 +14,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 //SETTINGS
 fn default_as_true() -> bool { true }
 fn default_as_false() -> bool { false } //explicit is better
-fn default_as_one() -> i32 { 1 }
+//fn default_as_one() -> i32 { 1 }
 fn default_as_minus_one() -> i32 { -1 }
 fn default_as_float_one() -> f32 { 1.0 }
 fn default_prompt() -> String { ".\\prompts\\default.txt".to_string()}
@@ -38,6 +38,9 @@ pub struct UIConfig {
 
     pub selected_src: String,
     pub selected_target: String,
+
+    pub split_view: u8,
+    pub split_view_global: u8,
 }
 
 
@@ -100,7 +103,8 @@ impl Default for Settings {
             tts_button_dropdown: true,
             prnn_button_dropdown: true,
 
-            copy_button_action: 1,
+            hide_after_copy: false,
+            show_replace_btn: true,
         }
     }
 }
@@ -189,8 +193,10 @@ pub struct Settings {
     #[serde(default = "default_as_true")]
     pub prnn_button_dropdown: bool,
 
-    #[serde(default = "default_as_one")]
-    pub copy_button_action: i32,
+    #[serde(default = "default_as_false")]
+    pub hide_after_copy: bool,
+    #[serde(default = "default_as_true")]
+    pub show_replace_btn: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Default, Clone, PartialEq, EnumIter)]
@@ -573,7 +579,10 @@ pub mod ui_config {
                 selected_prnn_service: "".to_string(),
 
                 selected_src: "".to_string(),
-                selected_target: "".to_string()
+                selected_target: "".to_string(),
+
+                split_view: 0,
+                split_view_global: 0,
             };
 
             let ui_config = serde_json::to_string(&config_default).unwrap_or_else(|e| {

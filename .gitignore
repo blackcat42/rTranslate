@@ -35,8 +35,7 @@ target
 *.sublime-workspace
 /todo.txt
 /todo_api.txt
-/dist/settings.json
-/dist/ui_config.json
+/dist/*.json
 /dist/cookies/*.txt
 
 /dist/extensions/qtranslate/Services/*

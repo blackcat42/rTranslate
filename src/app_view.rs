@@ -33,7 +33,7 @@ use crate::types::{
 
 //use crate::utils::bbcode::{dsl_parse};
 use crate::utils::helpers::ui_scale;
-use crate::utils::widgets::AutoHeightExt;
+use crate::utils::widgets::{IconExt};
 /*use crate::utils::helpers::{
     borderless_win_handler, 
     borderless_win_frame_handler
@@ -274,7 +274,7 @@ impl AppView {
         } else if src_text != self.transl_popup.src {
             return;
         }
-        self.transl_popup.txt_src_popup.adjust_height_in_flex();
+        //self.transl_popup.txt_src_popup.adjust_height_in_flex();
 
         if let Some(ref uid) = tr_uid && let Some(ref name) = translator {
             self.set_translator(name, uid);
@@ -490,16 +490,42 @@ impl AppView {
         app::awake();
     }
 
-    pub fn set_split_view(&mut self, flag: bool) {
-        if flag {
+    pub fn set_split_view(&mut self, flag: u8) {
+        //dbg!(&flag);
+        if flag == 1 {
             self.transl_popup.txt_src_popup.show();
-            self.transl_popup.flex_textarea.show();
+            self.transl_popup.flex_divider.show();
+            self.transl_popup.split_view_button.set(true);
+            self.transl_popup.split_view_button.set_png_icon("split_v");
+
+            self.transl_popup.flex_textarea.set_type(fltk::group::FlexType::Row);
+            self.transl_popup.flex_divider.set_type(fltk::group::FlexType::Row);
+            self.transl_popup.flex_divider_buttons.set_type(fltk::group::FlexType::Column);
+        } else if flag == 2 {
+            self.transl_popup.txt_src_popup.show();
+            self.transl_popup.flex_divider.show();
+            self.transl_popup.split_view_button.set(true);
+            self.transl_popup.split_view_button.set_png_icon("split_h");
+
+            self.transl_popup.flex_textarea.set_type(fltk::group::FlexType::Column);
+            self.transl_popup.flex_divider.set_type(fltk::group::FlexType::Column);
+            self.transl_popup.flex_divider_buttons.set_type(fltk::group::FlexType::Row);
         } else {
             self.transl_popup.txt_src_popup.hide();
-            self.transl_popup.flex_textarea.hide();
+            self.transl_popup.flex_divider.hide();
+            self.transl_popup.split_view_button.set(false);
+            self.transl_popup.split_view_button.set_png_icon("split_v");
         }
-        self.transl_popup.split_view_button.set(flag);
-        self.recalc_layout(self.transl_popup.win_popup.clone());
+        self.transl_popup.flex_textarea.fixed(&self.transl_popup.flex_divider, ui_scale(25));
+        self.transl_popup.flex_divider.fixed(&self.transl_popup.flex_divider_buttons, ui_scale(25));
+        self.transl_popup.flex_divider_buttons.fixed(&self.transl_popup.translate_button, ui_scale(25));
+
+        //self.recalc_layout(self.transl_popup.win_popup.clone());
+        //self.transl_popup.flex_textarea.recalc();
+        //self.transl_popup.flex_divider.layout();
+        //self.transl_popup.win_popup.redraw();
+        
+        
     }
     pub fn set_src_lang(&mut self, from: Lang) {
         if let Some(item) = self.main_win.lang_choice_from.find_item(from.name()) {

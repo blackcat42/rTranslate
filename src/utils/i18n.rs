@@ -45,6 +45,7 @@ pub struct Locale {
     //POPUP WINDOW
     pub close: String,
     pub copy: String,
+    pub replace: String,
     //"add_to_fav", 
     //"remove_from_fav",
     pub refresh: String,

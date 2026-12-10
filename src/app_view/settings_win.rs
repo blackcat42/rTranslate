@@ -242,7 +242,7 @@ fn bind_input_clbck<T, B, F>(
 fn bind_checkbox_clbck<T, B, F>(
     input: &mut fltk::button::CheckButton,
     data: Rc<RefCell<Vec<T>>>,
-    mut browser: B,
+    browser: B,
     setter: F
 ) where
     T: 'static,

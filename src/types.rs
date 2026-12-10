@@ -36,13 +36,13 @@ pub enum AppEvent {
     OCRCropUpdate(CropSegment),
     OCRun,
 
-    //TODO:
     SaveSrcText(String),
     SaveTranslation(TranslResult),
     SaveDictEntry(DictResult),
     SavePRNN((i64, String, String)),
     ToggleFav(bool),
 
+    //TODO: struct variants
     TranslateText(String, bool, bool),
     TranslateExistingText(bool, bool, bool),
     RequestDictEntry(bool, bool, bool),
@@ -76,7 +76,7 @@ pub enum AppEvent {
 
     SetSrcLang(Lang),
     SetTargetLang(Lang),
-    SetSplitView(bool, bool),
+    ToggleSplitView(bool),
     SetTranslator(String),
     SetDict(String),
     SetTTSEngine(String, String),
@@ -149,7 +149,7 @@ pub enum Lang {
     #[strum(serialize = "aze", to_string = "az")] Az,
     #[strum(serialize = "ind", to_string = "id")] Id,
     #[strum(serialize = "tel", to_string = "te")] Te,
-    #[strum(serialize = "pes", to_string = "fa")] Fa,
+    #[strum(serialize = "fas", to_string = "fa")] Fa,
     #[strum(serialize = "mal", to_string = "ml")] Ml,
     #[strum(serialize = "ori", to_string = "or")] Or,
     #[strum(serialize = "mya", to_string = "my")] My,
@@ -183,7 +183,7 @@ pub enum Lang {
     #[strum(serialize = "kaz", to_string = "kk")] Kk,
     #[strum(serialize = "tgk", to_string = "tg")] Tg,
     #[strum(serialize = "mon", to_string = "mn")] Mn,
-    #[strum(serialize = "tat", to_string = "mo")] Tt,
+    #[strum(serialize = "tat", to_string = "tt")] Tt,
 }
 
 impl Lang {
@@ -242,7 +242,7 @@ impl Lang {
             Lang::Az => "aze",
             Lang::Id => "ind",
             Lang::Te => "tel",
-            Lang::Fa => "pes",
+            Lang::Fa => "fas",
             Lang::Ml => "mal",
             Lang::Or => "ori",
             Lang::My => "mya",

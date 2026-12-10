@@ -211,6 +211,13 @@ fn main() {
     let _ = app_state.update_history_browser();
     let _ = app_state.update_fav_browser();
 
+    if (0..=2).contains(&UICONFIG.split_view_global) {
+        app_state.split_view_global = UICONFIG.split_view_global;
+    }
+    if (0..=2).contains(&UICONFIG.split_view) {
+        app_state.split_view = UICONFIG.split_view;
+        app_view.set_split_view(app_state.split_view);
+    }
 
     if RE_UID.is_match(&UICONFIG.selected_src) {
         app_view.set_src_lang( types::Lang::from_str(&UICONFIG.selected_src).unwrap_or(types::Lang::En) );
@@ -432,12 +439,19 @@ fn main() {
                         //TODO: update views
                         app_view.set_target_lang(lng);
                     }
-                    AppEvent::SetSplitView(flag, force) => {
+                    AppEvent::ToggleSplitView(force) => {
                         if !force {
-                            app_state.split_view = flag;
-                            app_state.split_view_global = flag;
+                            if app_state.split_view < 2 {
+                                app_state.split_view += 1;
+                                app_state.split_view_global = app_state.split_view;
+                            } else {
+                                app_state.split_view = 0;
+                                app_state.split_view_global = 0;
+                            }
                         } else {
-                            app_state.split_view = flag;
+                            app_state.split_view = if (1..=2).contains(&app_state.split_view_global) { 
+                                app_state.split_view_global 
+                            } else { 1 };
                         }
                         app_view.set_split_view(app_state.split_view);
                     }
@@ -447,8 +461,10 @@ fn main() {
                             let tr_name = tr_struct.get_name();
                             let force_split_view = tr_struct.get_opts().force_split_view;
                             if force_split_view {
-                                app_state.split_view = true;
-                                app_view.set_split_view(true);
+                                app_state.split_view = if (1..=2).contains(&app_state.split_view_global) { 
+                                    app_state.split_view_global 
+                                } else { 1 };
+                                app_view.set_split_view(app_state.split_view);
                             } else {
                                 app_state.split_view = app_state.split_view_global;
                                 app_view.set_split_view(app_state.split_view_global);
@@ -606,8 +622,8 @@ fn main() {
                         } else {
                             app_view.show_popup(is_dict, hotspot);
                             //app_view.clear_ui(is_dict); //clear status, title and translation buffer
-                            if app_state.split_view {
-                                 break 'translate_text_arm;
+                            if app_state.split_view > 0 {
+                                break 'translate_text_arm;
                             }
                             if !is_dict {
                                 if let Err(tr_error) = app_state.translate(false, false) {
@@ -623,9 +639,9 @@ fn main() {
                     AppEvent::TranslateExistingText(mut fail_if_not_exist, force, check_buf) => 'translate_arm: {
                         //if triggered by translatebutton near to TextEditor: check_buf == true
                         //app_view.clear_ui(false);
-                        dbg!(app_state.split_view);
-                        dbg!(check_buf);
-                        if app_state.split_view && !check_buf {
+                        //dbg!(app_state.split_view);
+                        //dbg!(check_buf);
+                        if app_state.split_view > 0 && !check_buf && !force {
                             fail_if_not_exist = true;
                         }
                         if check_buf && (app_view.src_buf.text() != app_view.transl_popup.src)
@@ -792,6 +808,9 @@ fn main() {
 
     config.selected_src = app_state.selected_src.as_ref().to_string();
     config.selected_target = app_state.selected_target.as_ref().to_string();
+
+    config.split_view = app_state.split_view;
+    config.split_view_global = app_state.split_view_global;
 
     config.main_window_w = app_view.main_win.window.width();
     config.main_window_h = app_view.main_win.window.height();

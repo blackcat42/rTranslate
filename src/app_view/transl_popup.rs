@@ -45,6 +45,9 @@ pub struct TranslPopupView {
     pub txt_popup: text::TextDisplay,
     pub txt_src_popup: text::TextEditor,
     pub flex_textarea: group::Flex,
+    pub flex_divider: group::Flex,
+    pub flex_divider_buttons: group::Flex,
+    pub translate_button: button::Button,
     pub title_frame: Frame,
     pub src: String, //todo: use app_state.src_text
     pub win_popup: DoubleWindow,
@@ -75,21 +78,39 @@ impl TranslPopupView {
         //close_button.set_tooltip(t!(close));
         close_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(close));
         
-        if GLOBAL_SETTINGS.copy_button_action != 0 {
-            let mut copy_button = button::Button::new(ui_scale(5), ui_scale(5), ui_scale(18), ui_scale(18), "");
-            copy_button.set_png_icon("copy");
-            //close_button.set_tooltip(t!(close));
-            copy_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(copy));
-            flex_titlebar.fixed(&copy_button, ui_scale(18));
-            copy_button.set_callback({
-                let s = app_sender;
+        if GLOBAL_SETTINGS.show_replace_btn {
+            let _space_btn_0 = Frame::default();
+            flex_titlebar.fixed(&_space_btn_0, ui_scale(1));
+        }
+        let mut copy_button = button::Button::new(ui_scale(5), ui_scale(5), ui_scale(18), ui_scale(18), "");
+        copy_button.set_png_icon("copy");
+        copy_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(copy));
+        flex_titlebar.fixed(&copy_button, ui_scale(18));
+        copy_button.set_callback({
+            let s = app_sender;
+            let mut win_popup = win_popup.clone();
+            move |_| {
+                s.send(AppEvent::Copy(false));
+                //s.send(AppEvent::CopyAndReplace(false));
+                if GLOBAL_SETTINGS.hide_after_copy {
+                    win_popup.hide();
+                }
+            }
+        });
+        
+        if GLOBAL_SETTINGS.show_replace_btn {
+            let mut replace_button = button::Button::new(ui_scale(5), ui_scale(5), ui_scale(18), ui_scale(18), "");
+            replace_button.set_png_icon("replace");
+            replace_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(replace));
+            flex_titlebar.fixed(&replace_button, ui_scale(18));
+            replace_button.set_callback({
+                //let s = app_sender;
                 let mut win_popup = win_popup.clone();
                 move |_| {
-                    if GLOBAL_SETTINGS.copy_button_action == 2 || GLOBAL_SETTINGS.copy_button_action == 4 {
+                    //s.send(AppEvent::Replace(false));
+                    if GLOBAL_SETTINGS.hide_after_copy {
                         win_popup.hide();
                     }
-                    s.send(AppEvent::Copy(false));
-                    //s.send(AppEvent::CopyAndReplace(false));
                 }
             });
         }
@@ -132,15 +153,15 @@ impl TranslPopupView {
             qsettings_button.set_image(Some(image));
             qsettings_button.set_align(fltk::enums::Align::Center | fltk::enums::Align::ImageBackdrop);
         }*/
-
-        let _space_btn = Frame::default();
-        let mut split_view_button = button::Button::new(ui_scale(51), ui_scale(5), ui_scale(18), ui_scale(18), "");
-        split_view_button.set_png_icon("split_h");
         
         let mut dict_button = button::Button::new(ui_scale(51), ui_scale(5), ui_scale(18), ui_scale(18), "");
         dict_button.set_png_icon("dict");
         //dict_button.set_tooltip(t!(send_to_dict));
         dict_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(send_to_dict));
+
+        let _space_btn = Frame::default();
+        let mut split_view_button = button::Button::new(ui_scale(51), ui_scale(5), ui_scale(18), ui_scale(18), "");
+        split_view_button.set_png_icon("split_v");
 
         let mut open_button = button::Button::new(ui_scale(51), ui_scale(5), ui_scale(18), ui_scale(18), "");
         open_button.set_png_icon("open");
@@ -169,6 +190,7 @@ impl TranslPopupView {
         flex.set_margins(0, 0, 0, 0);
         flex.set_spacing(ui_scale(7));
 
+        let mut flex_textarea = group::Flex::default().row();
         /////TEXTAREA
         //let mut txt_src_popup_wrapper = group::Flex::default().column();
         let mut txt_src = text::TextEditor::default();
@@ -177,24 +199,28 @@ impl TranslPopupView {
         txt_src.set_frame(fltk::enums::FrameType::FlatBox);
         txt_src.wrap_mode(text::WrapMode::AtBounds, 0);
 
-        let mut flex_textarea = group::Flex::default().row();
-        flex_textarea.set_margins(0, 0, 0, 0);
-        flex_textarea.set_spacing(ui_scale(7));
+        let mut flex_divider = group::Flex::default().column();
+        let mut flex_divider_buttons = group::Flex::default().column();
+        flex_divider_buttons.set_margins(0, 0, 0, 0);
+        flex_divider_buttons.set_spacing(ui_scale(7));
         //flex_textarea.set_align(fltk::enums::Align::Center | fltk::enums::Align::Inside);
 
         let _space_l = Frame::default();
-        let mut translate_button = button::Button::new(ui_scale(0), ui_scale(0), ui_scale(18), ui_scale(18), "").with_label(t!(translate));
+        let mut translate_button = button::Button::new(ui_scale(0), ui_scale(0), ui_scale(18), ui_scale(18), "");
+        //.with_label(t!(translate));
         translate_button.set_callback({
                 let s = app_sender;
                 move |_b| {
                     s.send(AppEvent::TranslateExistingText(false, false, true));
                 }
         });
+        translate_button.set_png_icon("translate");
         let _space_r = Frame::default();
-
-        flex_textarea.fixed(&translate_button, ui_scale(75));
-        flex_textarea.end();
-        flex.fixed(&flex_textarea, ui_scale(25));
+        flex_divider_buttons.fixed(&translate_button, ui_scale(25));
+        flex_divider_buttons.end();
+        flex_divider.fixed(&flex_divider_buttons, ui_scale(25));
+        flex_divider.end();
+        flex_textarea.fixed(&flex_divider, ui_scale(29));
         //txt_src_popup_wrapper.end();
 
         let mut txt = text::TextDisplay::default();
@@ -203,7 +229,8 @@ impl TranslPopupView {
         txt.set_frame(fltk::enums::FrameType::FlatBox);
         //txt.set_buffer(translation_buf.clone());
         txt.wrap_mode(text::WrapMode::AtBounds, 0);
-
+        flex_textarea.end();
+        
         /////-----BEGIN FLEX INNER (TRANSLATION BUTTONS)-----/////
         let mut flex2 = group::Flex::default().column();
         flex2.set_spacing(5);
@@ -443,8 +470,8 @@ impl TranslPopupView {
         });
         split_view_button.set_callback({
             let s = app_sender;
-            move |b| {
-                s.send(AppEvent::SetSplitView(!b.is_set(), false));
+            move |_| {
+                s.send(AppEvent::ToggleSplitView(false));
             }
         });
         fav_button.set_callback({
@@ -504,6 +531,9 @@ impl TranslPopupView {
 		TranslPopupView {
 			txt_popup: txt,
             txt_src_popup: txt_src,
+            flex_divider,
+            flex_divider_buttons,
+            translate_button,
             flex_textarea,
 			title_frame,
             win_popup,

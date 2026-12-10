@@ -485,7 +485,8 @@
     "no_tooltips": false,
     "tts_button_dropdown": true,
     "prnn_button_dropdown": false,
-    "copy_button_action": 1, //0: hide; 1: copy; 2: copy and close; 3: copy and replace; 4: copy, replace, close
+    "hide_after_copy": false,
+    "show_replace_btn": true,
 
 
     /*

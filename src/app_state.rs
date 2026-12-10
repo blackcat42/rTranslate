@@ -79,8 +79,8 @@ pub struct AppState {
     pub selected_src: Lang,
     pub selected_target: Lang,
 
-    pub split_view: bool,
-    pub split_view_global: bool,
+    pub split_view: u8,
+    pub split_view_global: u8,
 
     pub translators: HashMap<String, Box<dyn Translator>>,
     pub dictionaries: HashMap<String, Box<dyn Dictionary>>,
@@ -118,8 +118,8 @@ impl AppState {
             selected_prnn_source: "".to_string(),
             selected_src: Lang::from_str(GLOBAL_SETTINGS.pinned_src_languages.first().unwrap_or(&"en".to_string())).unwrap_or(Lang::En),
             selected_target: Lang::from_str(GLOBAL_SETTINGS.pinned_target_languages.first().unwrap_or(&"ru".to_string())).unwrap_or(Lang::Ru),
-            split_view: true,
-            split_view_global: false,
+            split_view: 1,
+            split_view_global: 0,
 
             db: conn,
             src_preprocessing_regex,

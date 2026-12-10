@@ -35,6 +35,7 @@
     //POPUP WINDOW
     "close": "Закрыть",
     "copy": "Копировать",
+    "replace": "Заменить",
     //"add_to_fav", 
     //"remove_from_fav",
     "refresh": "Обновить",
