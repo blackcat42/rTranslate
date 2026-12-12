@@ -480,9 +480,6 @@ impl AppState {
 
         self.app_sender.send(AppEvent::ClearUi(false));
 
-        if !fail_if_not_exist {
-            self.app_sender.send(AppEvent::SetWaiting(Some("translate".to_string()), false));
-        }
         let selected_text = self.src_text.clone();
         if selected_text.chars().count() < GLOBAL_SETTINGS.source_text_min_length {
             return Err(anyhow!("source text is too short"));
@@ -580,6 +577,9 @@ impl AppState {
                     //self.app_sender.send(AppEvent::SetStatus("no cached results".into(), true, false));
                     return Err(anyhow!("no cached results"));
                 } else if let Some(translator) = self.translators.get_mut(self.selected_translator.as_str()) {
+                    let is_stoppable = translator.get_opts().service_type == ServiceType::Sidecar;
+                    self.app_sender.send(AppEvent::SetWaiting(Some("translate".to_string()), false, is_stoppable));
+                    
                     translator.translate(
                         self.src_id, 
                         selected_text, 
@@ -601,7 +601,7 @@ impl AppState {
         self.app_sender.send(AppEvent::ClearUi(true));
         //let lang_detect = isolang::Language::from_639_3(lang_detect_result.three_letter_code()).unwrap().to_639_1().unwrap();
         if !fail_if_not_exist {
-            self.app_sender.send(AppEvent::SetWaiting(None, true));
+            self.app_sender.send(AppEvent::SetWaiting(None, true, false));
         }
         
         let selected_text = self.src_text_dict.clone();
@@ -690,7 +690,7 @@ impl AppState {
         match tts_file {
             Ok(tr) => {
                 let filename = tr.to_string();
-                self.app_sender.send(AppEvent::TTSPlay(filename));
+                self.app_sender.send(AppEvent::PlayAudio(filename, false));
             }
             Err(_) => {
                 if text.chars().count() < 2 {
@@ -699,7 +699,7 @@ impl AppState {
                 }
 
                 //self.set_waiting();
-                self.app_sender.send(AppEvent::SetWaiting(None, false));
+                
                 let detected_lang = self.get_last_detected_lang(src_id);
                 let lang =  if let Some(lng) = detected_lang {
                     lng
@@ -709,6 +709,8 @@ impl AppState {
                     self.selected_src.clone()
                 };
                 if let Some(engine) = self.tts_services.get_mut(&selected_tts_service) {
+                    let is_stoppable = engine.get_opts().service_type == ServiceType::Sidecar;
+                    self.app_sender.send(AppEvent::SetWaiting(None, false, is_stoppable));
                     let _ = engine.generate(
                         text.clone(), 
                         src_id, 
@@ -771,8 +773,8 @@ impl AppState {
         };
 
         match tts_file {
-            Ok(tr) => {
-                self.app_sender.send(AppEvent::TTSPlay(tr));
+            Ok(f) => {
+                self.app_sender.send(AppEvent::PlayAudio(f, true));
             }
             Err(_) => {
                 if text.chars().count() < 1 {
@@ -784,7 +786,7 @@ impl AppState {
                 }
 
                 //self.set_waiting();
-                self.app_sender.send(AppEvent::SetWaiting(None, true));
+                self.app_sender.send(AppEvent::SetWaiting(None, true, false));
                 let detected_lang = self.get_last_detected_lang(src_id);
                 if let Some(engine) = self.prnn_services.get_mut(selected_prnn_source.clone().as_str()) {
                     let lang =  if let Some(lng) = detected_lang {

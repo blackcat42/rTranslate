@@ -70,10 +70,19 @@ struct TTSRequest {
 }
 
 impl TTService for OATTS {
+    fn terminate(&mut self) {
+        
+    }
+    fn is_processing(&self) -> bool {
+        self.is_running.load(Ordering::SeqCst)
+    }
+    fn get_opts(&self) -> TTServiceOption {
+        self.options.clone()
+    }
     fn get_name(&self) -> &str {
         &self.options.name
     }
-    fn generate(&self, text: String, src_id: i64, voice: String, _lang: crate::types::Lang) -> Result<()> {
+    fn generate(&mut self, text: String, src_id: i64, voice: String, _lang: crate::types::Lang) -> Result<()> {
         if self.is_running.load(Ordering::Relaxed) {
             self.s.send(AppEvent::Message("tts service is still running".into()));
             //self.s.send(AppEvent::SetStatus("error: tts service is still running".into(), false, false));

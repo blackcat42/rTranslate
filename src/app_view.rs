@@ -146,8 +146,11 @@ impl AppView {
         }
     }
 
-    pub fn set_waiting(&mut self, text: Option<String>, is_dict: bool) {
+    pub fn set_waiting(&mut self, text: Option<String>, is_dict: bool, show_stop_btn: bool) {
         self.is_processing.store(true, Ordering::Relaxed);
+        if show_stop_btn {
+            self.transl_popup.stop_button.show();
+        }
         if !is_dict {
             self.transl_popup.txt_popup.set_buffer(self.waiting_buf.clone());
             self.main_win.txt_main.set_buffer(self.waiting_buf.clone());
@@ -216,6 +219,7 @@ impl AppView {
     }
 
     pub fn set_ready(&mut self, error: Option<String>, is_dict: bool) {
+        dprintln!("set_ready");
         self.is_processing.store(false, Ordering::Relaxed);
         self.is_streaming.store(false, Ordering::Relaxed);
         //self.transl_popup.stop_button.hide();
@@ -268,9 +272,10 @@ impl AppView {
         dprintln!("update_ui");
         let UIState {src_text, tr_uid, translator, src, target, translation_text, is_fav} = state;
 
-        if is_new_source {  
+        if is_new_source {
             self.src_buf.set_text(format!("{}\n", src_text).as_str()); //new line is req bc fltk widget bug
             self.transl_popup.src = src_text;
+            self.transl_popup.set_last_tts_path(None);
         } else if src_text != self.transl_popup.src {
             return;
         }
@@ -344,10 +349,11 @@ impl AppView {
         dprintln!("update_ui {is_new_source}");
         let UIStateDict {src_id, src_text_dict, dict_uid, dict_name, src, target, dict_text, is_fav} = state;
 
-        if is_new_source {  
+        if is_new_source {
             self.src_dict_buf.set_text(format!("{}\n", src_text_dict).as_str()); //new line is req bc fltk widget bug
             self.dict_popup.src_dict = src_text_dict;
             self.dict_popup.prnn_index = -1;
+            self.dict_popup.set_last_prnn_path(None);
         } else if src_text_dict != self.dict_popup.src_dict {
             return;
         }
@@ -520,7 +526,7 @@ impl AppView {
         self.transl_popup.flex_divider.fixed(&self.transl_popup.flex_divider_buttons, ui_scale(25));
         self.transl_popup.flex_divider_buttons.fixed(&self.transl_popup.translate_button, ui_scale(25));
 
-        //self.recalc_layout(self.transl_popup.win_popup.clone());
+        self.recalc_layout(self.transl_popup.win_popup.clone());
         //self.transl_popup.flex_textarea.recalc();
         //self.transl_popup.flex_divider.layout();
         //self.transl_popup.win_popup.redraw();

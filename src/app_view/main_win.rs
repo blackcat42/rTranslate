@@ -406,7 +406,7 @@ impl MainWinView {
                     unsafe { //Type correctness (selected_index: i32) is insured by the developer
                         if let Some(filename) = b.data::<String>(selected_index) {
                             dprintln!("Selected: {}", &filename);
-                            app_sender.send(AppEvent::TTSPlay(filename));
+                            app_sender.send(AppEvent::PlayAudio(filename, false));
                         }
                     }
                 }
@@ -422,7 +422,7 @@ impl MainWinView {
                         if let Some(d) = b.data::<String>(selected_index) {
                             dprintln!("Selected: {}", d);
                             //let filename = format!("{}.ogg", d);
-                            app_sender.send(AppEvent::TTSPlay(d));
+                            app_sender.send(AppEvent::PlayAudio(d, true));
                         }
                     }
                 }

@@ -373,15 +373,6 @@ fn main() {
                     //TODO: get ui_state from database by given src- and translation id's (single source of truth)
                     //or use global object (?) if db is not supported
                     AppEvent::UpdateUi(state, is_new_source) => {
-                        let mut is_proc = false;
-                        for t in app_state.translators.iter_mut() {
-                            if t.1.is_processing() {
-                                is_proc = true;
-                            }
-                        }
-                        if !is_proc {
-                            app_view.transl_popup.stop_button.hide();
-                        }
                         app_view.update_ui(state, is_new_source);
                     }
                     AppEvent::UpdateUiDict(state, is_new_source) => {
@@ -391,8 +382,8 @@ fn main() {
                         app_view.clear_ui(is_dict);
                     }
 
-                    AppEvent::SetWaiting(text, is_dict) => {
-                        app_view.set_waiting(text, is_dict);
+                    AppEvent::SetWaiting(text, is_dict, show_stop_btn) => {
+                        app_view.set_waiting(text, is_dict, show_stop_btn);
                     }
                     AppEvent::SetWaitingWithStream(is_dict) => {
                         app_view.set_waiting_with_stream(is_dict);
@@ -401,6 +392,20 @@ fn main() {
                         app_view.clear_highlights();
                     }
                     AppEvent::SetReady(error, is_dict) => {
+                        let mut is_proc = false;
+                        for t in app_state.translators.iter_mut() {
+                            if t.1.is_processing() {
+                                is_proc = true;
+                            }
+                        }
+                        for tts in app_state.tts_services.iter_mut() {
+                            if tts.1.is_processing() {
+                                is_proc = true;
+                            }
+                        }
+                        if !is_proc {
+                            app_view.transl_popup.stop_button.hide();
+                        }
                         app_view.set_ready(error, is_dict);
                     }
                     AppEvent::TerminateAll => {
@@ -408,6 +413,10 @@ fn main() {
                         for t in app_state.translators.iter_mut() {
                             t.1.terminate();
                         }
+                        for t in app_state.tts_services.iter_mut() {
+                            t.1.terminate();
+                        }
+                        app_view.transl_popup.stop_button.hide();
                     }
 
                     AppEvent::UpdateHistoryBrowserView(state) => {
@@ -728,12 +737,17 @@ fn main() {
                             &filename
                         );
                         if let Ok(file) = file {
-                            app_sender.send(AppEvent::TTSPlay(file));
+                            app_sender.send(AppEvent::PlayAudio(file, false));
                         }
                     }
-                    AppEvent::TTSPlay(filename) => {
-                        app_view.set_ready(None, false);
-
+                    AppEvent::PlayAudio(filename, is_prnn) => {
+                        app_sender.send(AppEvent::SetReady(None, false));
+                        if !is_prnn {
+                            app_view.transl_popup.set_last_tts_path(Some(filename.clone())); //TODO src_id check
+                        } else {
+                            app_view.dict_popup.set_last_prnn_path(Some(filename.clone())); //TODO src_id check
+                        }
+                        
                         let audio_path = format!(r"tts_cache\{filename}");
 
                         std::thread::spawn({

@@ -50,10 +50,10 @@ pub enum AppEvent {
     TTString(Option<String>, Option<String>),
     PRNNString(bool, Option<String>),
     TTSave(i64, String, String, String),
-    TTSPlay(String),
+    PlayAudio(String, bool),
     Copy(bool),
 
-    SetWaiting(Option<String>, bool),
+    SetWaiting(Option<String>, bool, bool),
     SetWaitingWithStream(bool),
     ClearHighlights,
     TerminateAll,
@@ -417,8 +417,11 @@ pub trait Dictionary {
     fn get_name(&self) -> &str;
 }
 pub trait TTService {
-    fn generate(&self, text: String, src_id: i64, speaker_uid: String, lang: Lang) -> Result<()>;
+    fn generate(&mut self, text: String, src_id: i64, speaker_uid: String, lang: Lang) -> Result<()>;
     fn get_name(&self) -> &str;
+    fn terminate(&mut self) -> ();
+    fn is_processing(&self) -> bool;
+    fn get_opts(&self) -> crate::settings::TTServiceOption;
 }
 
 pub trait PRNNService {

@@ -1,5 +1,5 @@
 //TODO: async, non-blocking
-//use debug_print::{debug_println as dprintln};
+use debug_print::{debug_println as dprintln};
 use crate::types::{AppEvent, TTService};
 use crate::settings::TTServiceOption;
 use std::env;
@@ -7,6 +7,7 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 use which::which;
 
+use std::{thread, time::Duration};
 use std::sync::{Arc };
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -19,7 +20,8 @@ pub struct NTTS {
     s: fltk::app::Sender<AppEvent>,
     command: String,
     args: Vec<String>,
-    options: TTServiceOption
+    options: TTServiceOption,
+    kill_sender: Option<std::sync::mpsc::Sender<()>>,
 }
 
 use anyhow::{anyhow, Result};
@@ -35,7 +37,7 @@ impl NTTS {
         if options.command.chars().count() > 0
         && !options.args.is_empty() {
             let is_running = Arc::new(AtomicBool::new(false));
-            Ok(Self { is_running, s, command: options.command.clone(), args: options.args.clone(), options})
+            Ok(Self { is_running, s, command: options.command.clone(), args: options.args.clone(), options, kill_sender: None})
         } else {
             Err(anyhow!("error: "))
         }
@@ -43,10 +45,21 @@ impl NTTS {
 }
 
 impl TTService for NTTS {
+    fn terminate(&mut self) {
+        if let Some(s) = self.kill_sender.take() {
+            let _ = s.send(());
+        }
+    }
+    fn is_processing(&self) -> bool {
+        self.is_running.load(Ordering::SeqCst)
+    }
+    fn get_opts(&self) -> TTServiceOption {
+        self.options.clone()
+    }
     fn get_name(&self) -> &str {
         &self.options.name
     }
-    fn generate(&self, text: String, src_id: i64, speaker_uid: String, _lang: crate::types::Lang) -> Result<()> {
+    fn generate(&mut self, text: String, src_id: i64, speaker_uid: String, _lang: crate::types::Lang) -> Result<()> {
         if self.is_running.load(Ordering::SeqCst) {
             self.s.send(AppEvent::Message("tts service is still running".into()));
             //self.s.send(AppEvent::SetStatus("error: tts service is still running".into(), false, false));
@@ -59,6 +72,9 @@ impl TTService for NTTS {
         let command = self.command.clone();
         let args = self.args.clone();
         let is_running = Arc::clone(&self.is_running);
+
+        let (kill_tx, kill_rx) = std::sync::mpsc::channel();
+        self.kill_sender = Some(kill_tx);
         std::thread::spawn(move || {
             
             let working_dir = env::current_dir().unwrap();
@@ -149,9 +165,27 @@ impl TTService for NTTS {
                 stdin.write_all(text.as_bytes()).expect("Failed to write to stdin");
             });
             is_running.store(true, Ordering::SeqCst);
-            child.wait().unwrap();
-            is_running.store(false, Ordering::SeqCst);
-            s.send(AppEvent::TTSave(src_id, engine_uid, voice, filename));
+            
+            loop {
+                if kill_rx.try_recv().is_ok() {
+                    dprintln!("Kill signal received");
+                    child.kill().unwrap();
+                    child.wait().unwrap();
+                    s.send(AppEvent::SetReady(Some("aborted by user".to_string()), false));
+                    is_running.store(false, Ordering::SeqCst);
+                    panic!("");
+                    //break;
+                } else if let Some(_status) = child.try_wait().unwrap() {
+                    is_running.store(false, Ordering::SeqCst);
+                    s.send(AppEvent::TTSave(src_id, engine_uid, voice, filename));
+                    break;
+                }
+                thread::sleep(Duration::from_millis(300));
+            }
+
+            //child.wait().unwrap();
+            //is_running.store(false, Ordering::SeqCst);
+            //s.send(AppEvent::TTSave(src_id, engine_uid, voice, filename));
         });
         Ok(())
     }

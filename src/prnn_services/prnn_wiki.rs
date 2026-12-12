@@ -56,7 +56,7 @@ impl PRNNService for WP {
                             }
                             if let Some (str1) = p_files.get(0) {
                                 //dbg!(&str1);
-                                app_sender.send(AppEvent::TTSPlay(str1.to_string()));
+                                app_sender.send(AppEvent::PlayAudio(str1.to_string(), true));
                             }
                         }
                         Err(e) => {

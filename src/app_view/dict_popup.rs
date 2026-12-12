@@ -47,6 +47,7 @@ pub struct DictPopupView {
 
     pub dict_buttons: HashMap<String, fltk::button::RadioButton>,
     pub fav_button_dict: button::Button,
+    pub last_prnn_path: Rc<RefCell<Option<String>>>
 }
 
 impl DictPopupView {
@@ -297,17 +298,39 @@ impl DictPopupView {
             );
         }
         prnn_button_dict.hide();
-        prnn_button_dict_wrapper.set_callback({
+        let last_prnn_path = Rc::new(RefCell::new(None::<String>));
+        let state_cb = Rc::clone(&last_prnn_path);
+        
+        prnn_button_dict_wrapper.handle({
             let s = app_sender;
-            move |b| {
-                if GLOBAL_SETTINGS.prnn_button_dropdown {
-                    if let Some(item) = prnn_button_dict.menu()
-                    && let Some(mut selected) = item.popup(b.x(), b.y() + b.h()) {
-                        selected.do_callback(&prnn_button_dict); 
+            let prnn_button_dict = prnn_button_dict.clone();
+            move |b, event| match event {
+                enums::Event::Released => {
+                    if fltk::app::event_mouse_button() == fltk::app::MouseButton::Left {
+                        if GLOBAL_SETTINGS.prnn_button_dropdown {
+                            let current_data = state_cb.borrow();
+                            dbg!(&*current_data);
+                            if let Some(path) = &*current_data {
+                                s.send(AppEvent::PlayAudio(path.to_string(), true));
+                            } else if let Some(item) = prnn_button_dict.menu()
+                            && let Some(mut selected) = item.popup(b.x(), b.y() + b.h()) {
+                                selected.do_callback(&prnn_button_dict); 
+                            }
+                        } else {
+                            s.send(AppEvent::PRNNString(false, None));
+                        }
+                        true
+                    } else if fltk::app::event_mouse_button() == fltk::app::MouseButton::Right {
+                        if let Some(item) = prnn_button_dict.menu()
+                        && let Some(mut selected) = item.popup(b.x(), b.y() + b.h()) {
+                            selected.do_callback(&prnn_button_dict); 
+                        }
+                        true
+                    } else {
+                        false
                     }
-                } else {
-                    s.send(AppEvent::PRNNString(false, None));
                 }
+                _ => false,
             }
         });
         
@@ -381,6 +404,11 @@ impl DictPopupView {
 			win_popup_dict,
 			dict_buttons,
 			fav_button_dict,
+            last_prnn_path,
 		}
+    }
+
+    pub fn set_last_prnn_path(&self, data: Option<String>) {
+        *self.last_prnn_path.borrow_mut() = data;
     }
 }

@@ -52,6 +52,7 @@ pub struct TranslPopupView {
     pub src: String, //todo: use app_state.src_text
     pub win_popup: DoubleWindow,
     pub stop_button: button::Button,
+    pub last_tts_path: Rc<RefCell<Option<String>>>
 }
 
 impl TranslPopupView {
@@ -415,17 +416,39 @@ impl TranslPopupView {
             }
         }
         tts_button.hide();
-        tts_menu_button_wrapper.set_callback({
+        let last_tts_path = Rc::new(RefCell::new(None::<String>));
+        let state_cb = Rc::clone(&last_tts_path);
+        
+        tts_menu_button_wrapper.handle({
             let s = app_sender;
-            move |b| {
-                if GLOBAL_SETTINGS.tts_button_dropdown {
-                    if let Some(item) = tts_button.menu()
-                    && let Some(mut selected) = item.popup(b.x(), b.y() + b.h()) {
-                        selected.do_callback(&tts_button); 
+            let tts_button = tts_button.clone();
+            move |b, event| match event {
+                enums::Event::Released => {
+                    if fltk::app::event_mouse_button() == fltk::app::MouseButton::Left {
+                        if GLOBAL_SETTINGS.tts_button_dropdown {
+                            let current_data = state_cb.borrow();
+                            dbg!(&*current_data);
+                            if let Some(path) = &*current_data {
+                                s.send(AppEvent::PlayAudio(path.to_string(), false));
+                            } else if let Some(item) = tts_button.menu()
+                            && let Some(mut selected) = item.popup(b.x(), b.y() + b.h()) {
+                                selected.do_callback(&tts_button); 
+                            }
+                        } else {
+                            s.send(AppEvent::TTString(None, None));
+                        }
+                        true
+                    } else if fltk::app::event_mouse_button() == fltk::app::MouseButton::Right {
+                        if let Some(item) = tts_button.menu()
+                        && let Some(mut selected) = item.popup(b.x(), b.y() + b.h()) {
+                            selected.do_callback(&tts_button); 
+                        }
+                        true
+                    } else {
+                        false
                     }
-                } else {
-                    s.send(AppEvent::TTString(None, None));
                 }
+                _ => false,
             }
         });
         
@@ -542,6 +565,11 @@ impl TranslPopupView {
             split_view_button,
             stop_button,
             src: "".to_string(),
+            last_tts_path,
 		}
+    }
+
+    pub fn set_last_tts_path(&self, data: Option<String>) {
+        *self.last_tts_path.borrow_mut() = data;
     }
 }
