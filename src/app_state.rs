@@ -131,6 +131,21 @@ impl AppState {
         }
     }
 
+    pub fn is_processing(&mut self) -> bool {
+        let mut is_proc = false;
+        for t in self.translators.iter_mut() {
+            if t.1.is_processing() {
+                is_proc = true;
+            }
+        }
+        for tts in self.tts_services.iter_mut() {
+            if tts.1.is_processing() {
+                is_proc = true;
+            }
+        }
+        is_proc
+    }
+
     pub fn init_services(&mut self) {
         self.translators.clear();
         self.dictionaries.clear();

@@ -55,7 +55,7 @@ pub mod settings_win;
 use settings_win::SettingsWinView;
 
 pub struct AppView {
-    app_sender: fltk::app::Sender<AppEvent>,
+    //app_sender: fltk::app::Sender<AppEvent>,
     pub main_win: MainWinView,
     pub settings_win: Option<SettingsWinView>,
     pub transl_popup: TranslPopupView,
@@ -125,7 +125,7 @@ impl AppView {
         ////////////////////---------------END UI---------------/////////////////////
 
         AppView {
-            app_sender,
+            //app_sender,
             dict_popup,
             transl_popup,
             main_win,
@@ -314,8 +314,8 @@ impl AppView {
             } else {
                 self.translation_buf.set_text(&t_text);
             }
-            
-            self.app_sender.send(AppEvent::SetReady(None, false));
+            self.set_ready(None, false);
+            //self.app_sender.send(AppEvent::SetReady(None, false));
             self.transl_popup.txt_popup.scroll(0, 0);
             self.main_win.txt_main.scroll(0, 0);
         }
