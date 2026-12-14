@@ -87,7 +87,7 @@
         {
             "service_type": "openai",
             "uid": "tr_zai_glm47_flash",
-            "name": "ZAI GLM",
+            "name": "GLM",
             "openai_url": "https://api.z.ai/api/paas/v4",
             "openai_api_key": "",
             "openai_model": "glm-4.7-flash",
@@ -107,7 +107,7 @@
         {
             "service_type": "openai",
             "uid": "tr_cf_gemma",
-            "name": "CF Gemma",
+            "name": "Gemma",
             "openai_url": "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1",
             "openai_api_key": "",
             "openai_model": "@cf/google/gemma-4-26b-a4b-it",
@@ -124,7 +124,7 @@
         {
             "service_type": "openai",
             "uid": "tr_rw_zai_glm47_flash",
-            "name": "ZAI Eng Rewrite",
+            "name": "GLM Eng Rewrite",
             "openai_url": "https://api.z.ai/api/paas/v4",
             "openai_api_key": "",
             "openai_model": "glm-4.7-flash",
@@ -146,7 +146,7 @@
         {
             "service_type": "openai",
             "uid": "tr_rw_cf_gemma",
-            "name": "CF_G Eng Rewrite",
+            "name": "Gemma Eng Rewrite",
             "openai_url": "https://api.cloudflare.com/client/v4/accounts/{ACCOUNT_ID}/ai/v1",
             "openai_api_key": "",
             "openai_model": "@cf/google/gemma-4-26b-a4b-it",
