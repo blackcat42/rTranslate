@@ -486,8 +486,6 @@ impl AppState {
         }
 
         let mut target_lang = self.selected_target.clone();
-
-        //let mut is_lang_detected = false;
         let mut supports_language_detection = true;
 
         if let Some(tr) = self.translators.get(&self.selected_translator) {
@@ -496,7 +494,7 @@ impl AppState {
 
         let lng_detected = {
             let info = whatlang::detect(selected_text.as_str()).ok_or(anyhow!("whatlang error"))?;
-            if info.is_reliable() {                
+            if info.is_reliable() {
                 //let qwe = format!("Language detected as {}", info.lang().eng_name());
                 //self.app_sender.send(AppEvent::SetStatus(qwe.into_boxed_str(), false, false));
                 Lang::from_str(info.lang().code()).unwrap_or(Lang::En)
@@ -504,8 +502,6 @@ impl AppState {
                 //if not forced, check cache for any existing translation; get last entry
                 if let Some(lng) = self.get_last_detected_lang(self.src_id) {
                     lng
-                } else if self.selected_src.as_ref() == "auto" {
-                    Lang::En
                 } else {
                     self.selected_src.clone()
                 }
@@ -541,8 +537,6 @@ impl AppState {
             }
         }
 
-        //self.app_sender.send(AppEvent::SetWaiting());
-
         let cached_transl = if force {
             None
         } else {
@@ -575,7 +569,7 @@ impl AppState {
             None => {
                 if fail_if_not_exist {
                     //self.app_sender.send(AppEvent::SetStatus("no cached results".into(), true, false));
-                    return Err(anyhow!("no cached results"));
+                    return Err(anyhow!("no cached translations"));
                 } else if let Some(translator) = self.translators.get_mut(self.selected_translator.as_str()) {
                     let is_stoppable = translator.get_opts().service_type == ServiceType::Sidecar;
                     self.app_sender.send(AppEvent::SetWaiting(Some("translate".to_string()), false, is_stoppable));
@@ -597,7 +591,6 @@ impl AppState {
     }
 
     pub fn request_dict_entry(&mut self, fail_if_not_exist: bool, force: bool) -> Result<()> {
-        
         self.app_sender.send(AppEvent::ClearUi(true));
         //let lang_detect = isolang::Language::from_639_3(lang_detect_result.three_letter_code()).unwrap().to_639_1().unwrap();
         if !fail_if_not_exist {
@@ -624,9 +617,6 @@ impl AppState {
                 } else {
                     src_lang = lng;
                 }
-
-                //let lng = Lang::from_str(info.lang().code()).unwrap_or(Lang::En);
-                //self.selected_src = lng;
 
                 let qwe = format!("Language detected as {}", info.lang().code());
                 self.app_sender.send(AppEvent::SetStatus(qwe.into_boxed_str(), false, true));
@@ -680,12 +670,10 @@ impl AppState {
     }
     
     pub fn run_tts(&mut self, service: Option<String>, voice: Option<String>) -> Result<()> {
-        //let text = self.src_text.clone();
         let selected_tts_service = service.unwrap_or(self.selected_tts_service.clone());
         let selected_tts_voice = voice.unwrap_or(self.selected_tts_voice.clone());
         let (text, src_id, _is_fav) = self.insert_src(&self.src_text)?;
         let tts_file = self.check_tts_cache(src_id, &selected_tts_service, &selected_tts_voice);
-        //15_kkr_af-heart.ogg
 
         match tts_file {
             Ok(tr) => {
@@ -697,8 +685,6 @@ impl AppState {
                     self.app_sender.send(AppEvent::SetStatus("TTS error: text is too short".into(), false, false));
                     return Err(anyhow!("TTS error: text is too short"));
                 }
-
-                //self.set_waiting();
                 
                 let detected_lang = self.get_last_detected_lang(src_id);
                 let lang =  if let Some(lng) = detected_lang {
@@ -763,7 +749,6 @@ impl AppState {
     }
 
     pub fn run_prnn(&mut self, index: i32, force: bool, selected_prnn_source: Option<String>) -> Result<()> {
-        //let text = self.src_text_dict.clone();
         let selected_prnn_source = selected_prnn_source.unwrap_or(self.selected_prnn_source.clone());
         let (text, src_id, _is_fav) = self.insert_src(&self.src_text_dict)?;
         let tts_file = if !force {
@@ -785,7 +770,6 @@ impl AppState {
                     return Err(anyhow!("source text is too long"));
                 }
 
-                //self.set_waiting();
                 self.app_sender.send(AppEvent::SetWaiting(None, true, false));
                 let detected_lang = self.get_last_detected_lang(src_id);
                 if let Some(engine) = self.prnn_services.get_mut(selected_prnn_source.clone().as_str()) {

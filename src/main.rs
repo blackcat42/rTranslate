@@ -615,6 +615,7 @@ fn main() {
                                     Err(_) => {
                                         app_view.set_status("An error occurred while getting the selected text", true, false);
                                         dprintln!("An error occurred while getting the selected text");
+                                        app_view.show_popup(false, true);
                                     }
                                 }
                             }
@@ -628,6 +629,7 @@ fn main() {
                         }
                         if let Err(set_src_error) = app_state.set_src_text(&text, is_dict) {
                             app_view.set_status(set_src_error.to_string().as_str(), true, is_dict);
+                            app_view.show_popup(is_dict, hotspot);
                         } else {
                             app_view.show_popup(is_dict, hotspot);
                             //app_view.clear_ui(is_dict); //clear status, title and translation buffer

@@ -225,9 +225,9 @@ impl GeneralTab {
             let ui_no_tooltips = fltk::button::CheckButton::default().with_label(t_s2!(s_no_toolips));
             form_ui.fixed(&ui_no_tooltips, 25);
 
-            let ui_tts_button_dropdown = fltk::button::CheckButton::default().with_label("  TTS button dropdown");
+            let ui_tts_button_dropdown = fltk::button::CheckButton::default().with_label("  TTS button dropdown on first left-click (right-click always opens the dropdown menu)");
             form_ui.fixed(&ui_tts_button_dropdown, 25);
-            let ui_prnn_button_dropdown = fltk::button::CheckButton::default().with_label("  Pronunciations button dropdown");
+            let ui_prnn_button_dropdown = fltk::button::CheckButton::default().with_label("  Pronunciations button dropdown on first left-click (right-click always opens the dropdown menu)");
             form_ui.fixed(&ui_prnn_button_dropdown, 25);
 
             // let ui_copy_button_action = fltk::input::IntInput::default().with_label("Copy button action: ");

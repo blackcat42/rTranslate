@@ -55,7 +55,7 @@ pub mod settings_win;
 use settings_win::SettingsWinView;
 
 pub struct AppView {
-    //app_sender: fltk::app::Sender<AppEvent>,
+    app_sender: fltk::app::Sender<AppEvent>,
     pub main_win: MainWinView,
     pub settings_win: Option<SettingsWinView>,
     pub transl_popup: TranslPopupView,
@@ -125,7 +125,7 @@ impl AppView {
         ////////////////////---------------END UI---------------/////////////////////
 
         AppView {
-            //app_sender,
+            app_sender,
             dict_popup,
             transl_popup,
             main_win,
@@ -232,10 +232,14 @@ impl AppView {
             //TODO: check src_text
         } else if !is_dict {
             self.transl_popup.txt_popup.set_buffer(self.translation_buf.clone());
-            self.main_win.txt_main.set_buffer(self.translation_buf.clone());           
+            self.main_win.txt_main.set_buffer(self.translation_buf.clone());
+            self.transl_popup.txt_popup.set_text_color(fltk::enums::Color::Black);
+            self.main_win.txt_main.set_text_color(fltk::enums::Color::Black);         
         } else {
             self.dict_popup.txt_popup_dict.set_buffer(self.dict_buf.clone());
             self.main_win.txt_dict_main.set_buffer(self.dict_buf.clone());
+            self.dict_popup.txt_popup_dict.set_text_color(fltk::enums::Color::Black);
+            self.main_win.txt_dict_main.set_text_color(fltk::enums::Color::Black);
         }
     }
     pub fn set_error(&mut self, text: &str, is_dict: bool) {
@@ -243,11 +247,14 @@ impl AppView {
         if !is_dict {
             self.transl_popup.txt_popup.set_buffer(self.error_buf.clone());
             self.main_win.txt_main.set_buffer(self.error_buf.clone());
+            self.transl_popup.txt_popup.set_text_color(fltk::enums::Color::Red);
+            self.main_win.txt_main.set_text_color(fltk::enums::Color::Red);
         } else {
             self.dict_popup.txt_popup_dict.set_buffer(self.error_buf.clone());
             self.main_win.txt_dict_main.set_buffer(self.error_buf.clone());
+            self.dict_popup.txt_popup_dict.set_text_color(fltk::enums::Color::Red);
+            self.main_win.txt_dict_main.set_text_color(fltk::enums::Color::Red);
         }
-        //TODO: red highlight
     }
 
     pub fn clear_ui(&mut self, is_dict: bool) {
@@ -308,7 +315,7 @@ impl AppView {
                 self.translation_buf.set_text(&t_text);
             }
             
-            self.set_ready(None, false);
+            self.app_sender.send(AppEvent::SetReady(None, false));
             self.transl_popup.txt_popup.scroll(0, 0);
             self.main_win.txt_main.scroll(0, 0);
         }
