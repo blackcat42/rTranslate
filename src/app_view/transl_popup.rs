@@ -252,15 +252,16 @@ impl TranslPopupView {
             } else {
                 format!(r"icons/{}.ico", qwe.uid)
             };
-            dprintln!("{}", icon_path);
+            //dprintln!("{}", icon_path);
+            if btn_n > 5 {
+                button.set_align(fltk::enums::Align::Left | fltk::enums::Align::Inside | fltk::enums::Align::ImageNextToText | fltk::enums::Align::Clip);
+            } else {
+                button.set_align(fltk::enums::Align::Inside | fltk::enums::Align::ImageNextToText | fltk::enums::Align::Clip);
+            }
             if let Ok(image) = IcoImage::load(working_dir.join(&icon_path).to_str().unwrap_or("")) {
                 button.set_image(Some(image));
-                if btn_n > 5 {
-                    button.set_align(fltk::enums::Align::Left | fltk::enums::Align::Inside | fltk::enums::Align::ImageNextToText | fltk::enums::Align::Clip);
-                } else {
-                    button.set_align(fltk::enums::Align::Inside | fltk::enums::Align::ImageNextToText | fltk::enums::Align::Clip);
-                }
-                
+            } else if let Ok(image) = IcoImage::load(working_dir.join(format!(r"icons/{}.ico", qwe.service_type)).to_str().unwrap_or("")) {
+                button.set_image(Some(image));
             }
             if qwe.uid == UICONFIG.selected_translator {
                 button.set(true);
