@@ -43,7 +43,7 @@ pub struct DictPopupView {
     pub src_dict: String,
     pub prnn_index: i32,
 
-    pub win_popup_dict: DoubleWindow,
+    pub window: DoubleWindow,
 
     pub dict_buttons: HashMap<String, fltk::button::RadioButton>,
     pub fav_button_dict: button::Button,
@@ -57,7 +57,7 @@ impl DictPopupView {
         let text_bg_color_popup = enums::Color::from_hex_str(&GLOBAL_SETTINGS.text_bg_color_popup).unwrap_or(enums::Color::from_hex(0xF0F0F0));
 
     	////////////////////---------------BEGIN DICT POPUP WIN---------------/////////////////////
-        let mut win_popup_dict = window::Window::default().with_size(ui_scale(450), ui_scale(200));
+        let mut window = window::Window::default().with_size(ui_scale(450), ui_scale(200));
         let mut frame_wrapper_dict = group::Flex::default().column().size_of_parent();
 
         frame_wrapper_dict.set_margins(ui_scale(3),ui_scale(3),ui_scale(3),ui_scale(3));
@@ -180,13 +180,13 @@ impl DictPopupView {
         
         frame_dict.end();
         frame_wrapper_dict.end();
-        win_popup_dict.make_resizable(true);
-        win_popup_dict.set_border(false);
-        win_popup_dict.set_frame(fltk::enums::FrameType::UpBox);
-        win_popup_dict.resizable(&win_popup_dict);
-        win_popup_dict.size_range(ui_scale(400), ui_scale(150), 0 ,0);
+        window.make_resizable(true);
+        window.set_border(false);
+        window.set_frame(fltk::enums::FrameType::UpBox);
+        window.resizable(&window);
+        window.size_range(ui_scale(400), ui_scale(150), 0 ,0);
 
-        win_popup_dict.end();
+        window.end();
         ////////////////////---------------END POPUP WIN---------------/////////////////////
 
 
@@ -335,22 +335,22 @@ impl DictPopupView {
         });
         
 
-        win_popup_dict.hotspot(&close_button_dict);
-		win_popup_dict.show();
-		win_popup_dict.set_opacity(GLOBAL_SETTINGS.popup_opacity); //0.8
-		win_popup_dict.hide();
+        window.hotspot(&close_button_dict);
+		window.show();
+		window.set_opacity(GLOBAL_SETTINGS.popup_opacity); //0.8
+		window.hide();
 
 
 
 		let is_inner_dict = Rc::new(RefCell::new(false));
 		frame_dict.handle({
-            let mut win_popup_dict = win_popup_dict.clone();
+            let mut win_popup_dict = window.clone();
             let is_inner_dict = Rc::clone(&is_inner_dict);
             move |_t, event| {
                 borderless_win_frame_handler(event, &mut win_popup_dict, &is_inner_dict)
             }
         });
-		win_popup_dict.handle({
+		window.handle({
             //popup borderless window resizing and dragging
             let mut coords = BLWCoords::default();
             let is_inner_dict = Rc::clone(&is_inner_dict);
@@ -360,7 +360,7 @@ impl DictPopupView {
             }
         });
 		close_button_dict.set_callback({
-            let mut win_popup_dict = win_popup_dict.clone();
+            let mut win_popup_dict = window.clone();
             move |_| {
                 win_popup_dict.hide();
             }
@@ -382,26 +382,26 @@ impl DictPopupView {
 		open_button_dict.set_callback({
             //let s = app_sender;
             let mut main_win = main_win.clone();
-            let mut win_popup_dict = win_popup_dict.clone();
+            let mut win_popup_dict = window.clone();
             move |_| {
                 main_win.show();
                 let _ = main_win.take_focus();
                 win_popup_dict.hide();
             }
         });
-		win_popup_dict.clone().set_callback(|w| {
+		window.clone().set_callback(|w| {
             // We intercept the closing of the window here
             w.hide();
         });
 
-		win_popup_dict.resize(100, 100, UICONFIG.popup_dict_w, UICONFIG.popup_dict_h);
+		window.resize(100, 100, UICONFIG.popup_dict_w, UICONFIG.popup_dict_h);
 
 		DictPopupView {
 			txt_popup_dict: txt_dict,
 			title_frame_dict,
 			src_dict: "".to_string(),
 			prnn_index: 0,
-			win_popup_dict,
+			window,
 			dict_buttons,
 			fav_button_dict,
             last_prnn_path,

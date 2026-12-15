@@ -70,6 +70,7 @@ pub struct Locale {
     pub s_api_key_requied: String,
     pub s_reload_if_lang_changed: String,
 
+    pub s_caution1: String,
     pub s_c1: String,
 
     pub s_c2: String,

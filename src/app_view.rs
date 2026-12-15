@@ -114,7 +114,7 @@ impl AppView {
         let mut main_win = MainWinView::new(app_sender);
         let settings_win = None;
         let dict_popup = DictPopupView::new(app_sender, main_win.window.clone(), tooltip_win.clone(), tooltip_text.clone());
-        let mut transl_popup = TranslPopupView::new(app_sender, main_win.window.clone(), dict_popup.win_popup_dict.clone(), tooltip_win.clone(), tooltip_text.clone());
+        let mut transl_popup = TranslPopupView::new(app_sender, main_win.window.clone(), dict_popup.window.clone(), tooltip_win.clone(), tooltip_text.clone());
         
 
         transl_popup.txt_src_popup.set_buffer(src_buf.clone());
@@ -166,7 +166,7 @@ impl AppView {
     pub fn set_waiting_with_stream(&mut self, is_dict: bool) {
         self.is_streaming.store(true, Ordering::Relaxed);
         self.transl_popup.stop_button.show();
-        self.recalc_layout(self.transl_popup.win_popup.clone());
+        self.recalc_layout(self.transl_popup.window.clone());
         //win.redraw();
 
         self.waiting_buf.set_text("");
@@ -223,7 +223,7 @@ impl AppView {
         self.is_processing.store(false, Ordering::Relaxed);
         self.is_streaming.store(false, Ordering::Relaxed);
         //self.transl_popup.stop_button.hide();
-        self.recalc_layout(self.transl_popup.win_popup.clone());
+        self.recalc_layout(self.transl_popup.window.clone());
         
         //self.transl_popup.win_popup.redraw();
         if let Some(err) = error {
@@ -533,7 +533,7 @@ impl AppView {
         self.transl_popup.flex_divider.fixed(&self.transl_popup.flex_divider_buttons, ui_scale(25));
         self.transl_popup.flex_divider_buttons.fixed(&self.transl_popup.translate_button, ui_scale(25));
 
-        self.recalc_layout(self.transl_popup.win_popup.clone());
+        self.recalc_layout(self.transl_popup.window.clone());
         //self.transl_popup.flex_textarea.recalc();
         //self.transl_popup.flex_divider.layout();
         //self.transl_popup.win_popup.redraw();
@@ -588,7 +588,7 @@ impl AppView {
     }
 
     pub fn show_popup(&mut self, show_dict: bool, hotspot: bool) {
-        let win = if show_dict { &mut self.dict_popup.win_popup_dict } else { &mut self.transl_popup.win_popup };
+        let win = if show_dict { &mut self.dict_popup.window } else { &mut self.transl_popup.window };
 
         win.hide();
         win.show();

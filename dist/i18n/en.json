@@ -60,6 +60,8 @@
     "s_api_key_requied": "API key requied",
     "s_reload_if_lang_changed": "[Sidecar] Reload if language is changed",
 
+    "s_caution1": "If you're familiar with JSON5 syntax, it is recommended to edit settings.json directly. \nClicking Save will reset all comments and original formatting in settings.json.",
+
     "s_c1": "Any executable you link in the \"command\" field runs directly on your machine. \nBe careful and only use CLI apps from sources you personally trust.\n\nTo load QTranslate services, move the \"Services\" folder to \".\\extensions\\qtranslate\". \nService folder names are used as uids - only letters, numbers, spaces, and underscores are allowed. \nTo configure a service (and enable it when \"qtranslate_autoload\" is disabled), add a service with the required uid here.",
 
     "s_c2": "The \"uid\" field can only contain alphabetical characters, spaces, digits and underscores. Built-in services uids: \n\"tr_google\", \"tr_google2\", \"tr_deepl\", \"dict_google\", \"dict_wiktionary_en\", \"prnn_wiki\", \"prnn_google\" ",

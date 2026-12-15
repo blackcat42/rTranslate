@@ -276,10 +276,10 @@ fn main() {
     config.main_window_h = app_view.main_win.window.height();
     //TODO?: app_view.main_win.maximize_active();
 
-    config.popup_w = app_view.transl_popup.win_popup.width();
-    config.popup_h = app_view.transl_popup.win_popup.height();
-    config.popup_dict_w = app_view.dict_popup.win_popup_dict.width();
-    config.popup_dict_h = app_view.dict_popup.win_popup_dict.height();
+    config.popup_w = app_view.transl_popup.window.width();
+    config.popup_h = app_view.transl_popup.window.height();
+    config.popup_dict_w = app_view.dict_popup.window.width();
+    config.popup_dict_h = app_view.dict_popup.window.height();
 
     settings::ui_config::write(config);
 

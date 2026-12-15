@@ -84,6 +84,9 @@ impl GeneralTab {
             form_m.set_pad(10);
             form_m.set_margins(ui_scale(155),ui_scale(20),ui_scale(150),ui_scale(10));
 
+            let misc_caution1 = fltk::frame::Frame::default().with_align(fltk::enums::Align::Inside | fltk::enums::Align::LeftTop).with_label(t!(s_caution1));
+            form_m.fixed(&misc_caution1, 40);
+
             let misc_qtranslate_autoload = fltk::button::CheckButton::default().with_label(t_s1!(s_qtranslate_autoload));
             form_m.fixed(&misc_qtranslate_autoload, 25);
 

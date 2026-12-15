@@ -308,6 +308,9 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                                 app_view.show_popup(true, false);
                             }
                             TrayEvent::Settings => {
+                                app_view.main_win.window.hide();
+                                app_view.transl_popup.window.hide();
+                                app_view.dict_popup.window.hide();
                                 if let Some(ref mut s) = app_view.settings_win {
                                     crate::utils::widgets::TaskbarExt::show_with_taskbar(&mut s.window);
                                 } else {

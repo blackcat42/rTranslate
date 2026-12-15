@@ -1,4 +1,4 @@
-use debug_print::{debug_println as dprintln};
+//use debug_print::{debug_println as dprintln};
 use fltk::{
     prelude::*,
     window,
@@ -50,7 +50,7 @@ pub struct TranslPopupView {
     pub translate_button: button::Button,
     pub title_frame: Frame,
     pub src: String, //todo: use app_state.src_text
-    pub win_popup: DoubleWindow,
+    pub window: DoubleWindow,
     pub stop_button: button::Button,
     pub last_tts_path: Rc<RefCell<Option<String>>>
 }
@@ -62,7 +62,7 @@ impl TranslPopupView {
         let text_bg_color_popup = enums::Color::from_hex_str(&GLOBAL_SETTINGS.text_bg_color_popup).unwrap_or(enums::Color::from_hex(0xF0F0F0));
 
     	////////////////////---------------BEGIN POPUP WIN---------------/////////////////////
-        let mut win_popup = window::Window::default().with_size(ui_scale(550), ui_scale(200));
+        let mut window = window::Window::default().with_size(ui_scale(550), ui_scale(200));
         let mut frame_wrapper = group::Flex::default().column().size_of_parent();
         frame_wrapper.set_margins(ui_scale(3),ui_scale(3),ui_scale(3),ui_scale(3));
         let mut frame = group::Flex::default().column();
@@ -89,7 +89,7 @@ impl TranslPopupView {
         flex_titlebar.fixed(&copy_button, ui_scale(18));
         copy_button.set_callback({
             let s = app_sender;
-            let mut win_popup = win_popup.clone();
+            let mut win_popup = window.clone();
             move |_| {
                 s.send(AppEvent::Copy(false));
                 //s.send(AppEvent::CopyAndReplace(false));
@@ -106,7 +106,7 @@ impl TranslPopupView {
             flex_titlebar.fixed(&replace_button, ui_scale(18));
             replace_button.set_callback({
                 //let s = app_sender;
-                let mut win_popup = win_popup.clone();
+                let mut win_popup = window.clone();
                 move |_| {
                     //s.send(AppEvent::Replace(false));
                     if GLOBAL_SETTINGS.hide_after_copy {
@@ -291,12 +291,12 @@ impl TranslPopupView {
         
         frame.end();
         frame_wrapper.end();
-        win_popup.make_resizable(true);
-        win_popup.set_border(false);
-        win_popup.set_frame(fltk::enums::FrameType::UpBox);
-        win_popup.resizable(&win_popup);
-        win_popup.size_range(ui_scale(400), ui_scale(150), 0 ,0);
-        win_popup.end();        
+        window.make_resizable(true);
+        window.set_border(false);
+        window.set_frame(fltk::enums::FrameType::UpBox);
+        window.resizable(&window);
+        window.size_range(ui_scale(400), ui_scale(150), 0 ,0);
+        window.end();        
         ////////////////////---------------END POPUP WIN---------------/////////////////////
 
 
@@ -454,22 +454,22 @@ impl TranslPopupView {
         });
         
 
-        win_popup.hotspot(&close_button);
+        window.hotspot(&close_button);
         //hide popup window at startup
-        win_popup.show();
-        win_popup.set_opacity(GLOBAL_SETTINGS.popup_opacity); //This should be called on a shown window
-        win_popup.hide();
+        window.show();
+        window.set_opacity(GLOBAL_SETTINGS.popup_opacity); //This should be called on a shown window
+        window.hide();
 
         //IMPL RESIZING/DRAGGING BHVR FOR BORDELESS WINDOW
         let is_inner = Rc::new(RefCell::new(false));
         frame.handle({
-            let mut win_popup = win_popup.clone();
+            let mut win_popup = window.clone();
             let is_inner = Rc::clone(&is_inner);
             move |_t, event| {
                 borderless_win_frame_handler(event, &mut win_popup, &is_inner)
             }
         });
-        win_popup.handle({
+        window.handle({
             //popup borderless window resizing and dragging
             let mut coords = BLWCoords::default();
             let is_inner = Rc::clone(&is_inner);
@@ -481,7 +481,7 @@ impl TranslPopupView {
 
         //WIDGET CALLBACKS
         close_button.set_callback({
-            let mut win_popup = win_popup.clone();
+            let mut win_popup = window.clone();
             move |_| {
                 win_popup.hide();
             }
@@ -505,7 +505,7 @@ impl TranslPopupView {
             }
         });
         dict_button.set_callback({
-            let win_popup = win_popup.clone();
+            let win_popup = window.clone();
             let mut win_popup_dict = win_popup_dict.clone();
             let s = app_sender;
             move |_button| {
@@ -534,7 +534,7 @@ impl TranslPopupView {
         open_button.set_callback({
             //let s = app_sender;
             let mut main_win = main_win.clone();
-            let mut win_popup = win_popup.clone();
+            let mut win_popup = window.clone();
             move |_| {
                 main_win.show();
                 let _ = main_win.take_focus();
@@ -543,12 +543,12 @@ impl TranslPopupView {
         });
         
         
-        win_popup.clone().set_callback(|w| {
+        window.clone().set_callback(|w| {
             // We intercept the closing of the window here
             w.hide();
         });
 
-        win_popup.resize(100, 100, UICONFIG.popup_w, UICONFIG.popup_h);
+        window.resize(100, 100, UICONFIG.popup_w, UICONFIG.popup_h);
 
         stop_button.hide();
 
@@ -560,7 +560,7 @@ impl TranslPopupView {
             translate_button,
             flex_textarea,
 			title_frame,
-            win_popup,
+            window,
             translator_buttons,
             fav_button,
             split_view_button,
