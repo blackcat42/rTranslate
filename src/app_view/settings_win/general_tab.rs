@@ -2,6 +2,7 @@ use fltk::{
     button::Button,
     group::{Flex, Tabs},
     input::Input,
+    enums::{Event, Key, Shortcut},
     prelude::*,
 };
 use std::cell::RefCell;
@@ -253,14 +254,90 @@ impl GeneralTab {
             form_hotkeys.set_pad(10);
             form_hotkeys.set_margins(ui_scale(115),ui_scale(20),ui_scale(150),ui_scale(10));
 
+            let mut hotkeys_translate_hotkey_wrapper = Flex::default().row();
             let hotkeys_translate_hotkey = Input::default().with_label("Translate: ");
-            form_hotkeys.fixed(&hotkeys_translate_hotkey, 20);
+            let mut btn_translate_hotkey_r = Button::new(10, 10, 10, 10, "@-5circle");
+            btn_translate_hotkey_r.set_align(fltk::enums::Align::Inside | fltk::enums::Align::Center);
+            btn_translate_hotkey_r.set_frame(fltk::enums::FrameType::ThinUpBox);
+            btn_translate_hotkey_r.set_down_frame(fltk::enums::FrameType::DownBox);
+            btn_translate_hotkey_r.handle({
+                let hotkeys_translate_hotkey = hotkeys_translate_hotkey.clone();
+                move |widget, ev| match ev {
+                    Event::Focus => {
+                        widget.set_label_color(fltk::enums::Color::Red);
+                        true
+                    }
+                    Event::Unfocus => {
+                        widget.set_label_color(fltk::enums::Color::Black);
+                        true
+                    }
+                    Event::KeyDown => {
+                        record_hotkey(hotkeys_translate_hotkey.clone());
+                        true
+                    }
+                    _ => false,
+                }
+            });
+            hotkeys_translate_hotkey_wrapper.fixed(&btn_translate_hotkey_r, 20);
+            hotkeys_translate_hotkey_wrapper.end();
+            form_hotkeys.fixed(&hotkeys_translate_hotkey_wrapper, 20);
 
+
+            let mut hotkeys_dict_hotkey_wrapper = Flex::default().row();
             let hotkeys_dict_hotkey = Input::default().with_label("Dictionary: ");
-            form_hotkeys.fixed(&hotkeys_dict_hotkey, 20);
+            let mut btn_dict_hotkey_r = Button::new(10, 10, 10, 10, "@-5circle");
+            btn_dict_hotkey_r.set_align(fltk::enums::Align::Inside | fltk::enums::Align::Center);
+            btn_dict_hotkey_r.set_frame(fltk::enums::FrameType::ThinUpBox);
+            btn_dict_hotkey_r.set_down_frame(fltk::enums::FrameType::DownBox);
+            btn_dict_hotkey_r.handle({
+                let hotkeys_dict_hotkey = hotkeys_dict_hotkey.clone();
+                move |widget, ev| match ev {
+                    Event::Focus => {
+                        widget.set_label_color(fltk::enums::Color::Red);
+                        true
+                    }
+                    Event::Unfocus => {
+                        widget.set_label_color(fltk::enums::Color::Black);
+                        true
+                    }
+                    Event::KeyDown => {
+                        record_hotkey(hotkeys_dict_hotkey.clone());
+                        true
+                    }
+                    _ => false,
+                }
+            });
+            hotkeys_dict_hotkey_wrapper.fixed(&btn_dict_hotkey_r, 20);
+            hotkeys_dict_hotkey_wrapper.end();
+            form_hotkeys.fixed(&hotkeys_dict_hotkey_wrapper, 20);            
 
+            let mut hotkeys_ocr_hotkey_wrapper = Flex::default().row();
             let hotkeys_ocr_hotkey = Input::default().with_label("OCR: ");
-            form_hotkeys.fixed(&hotkeys_ocr_hotkey, 20);
+            let mut btn_ocr_hotkey_r = Button::new(10, 10, 10, 10, "@-5circle");
+            btn_ocr_hotkey_r.set_align(fltk::enums::Align::Inside | fltk::enums::Align::Center);
+            btn_ocr_hotkey_r.set_frame(fltk::enums::FrameType::ThinUpBox);
+            btn_ocr_hotkey_r.set_down_frame(fltk::enums::FrameType::DownBox);
+            btn_ocr_hotkey_r.handle({
+                let hotkeys_ocr_hotkey = hotkeys_ocr_hotkey.clone();
+                move |widget, ev| match ev {
+                    Event::Focus => {
+                        widget.set_label_color(fltk::enums::Color::Red);
+                        true
+                    }
+                    Event::Unfocus => {
+                        widget.set_label_color(fltk::enums::Color::Black);
+                        true
+                    }
+                    Event::KeyDown => {
+                        record_hotkey(hotkeys_ocr_hotkey.clone());
+                        true
+                    }
+                    _ => false,
+                }
+            });
+            hotkeys_ocr_hotkey_wrapper.fixed(&btn_ocr_hotkey_r, 20);
+            hotkeys_ocr_hotkey_wrapper.end();
+            form_hotkeys.fixed(&hotkeys_ocr_hotkey_wrapper, 20);
 
             let hotkeys_single_word_to_dict = fltk::button::CheckButton::default().with_label(t_s2!(s_single_word_to_dict));
             form_hotkeys.fixed(&hotkeys_single_word_to_dict, 25);
@@ -748,5 +825,121 @@ impl GeneralTab {
                 });
                 
             }
+    }
+}
+
+
+
+fn is_modifier_only(key: Key) -> bool {
+    matches!(
+        key,
+        Key::ShiftL
+            | Key::ShiftR
+            | Key::ControlL
+            | Key::ControlR
+            | Key::AltL
+            | Key::AltR
+            | Key::MetaL
+            | Key::MetaR
+    )
+}
+
+fn fltk_key_to_uievents(key: Key) -> Option<String> {
+    if let Some(ch) = key.to_char() {
+        if ch.is_ascii_alphabetic() {
+            return Some(format!("Key{}", ch.to_ascii_uppercase()));
+        }
+        if ch.is_ascii_digit() {
+            return Some(format!("Digit{}", ch));
+        }
+    }
+
+    let code = match key {
+        Key::BackSpace => "Backspace",
+        Key::Tab => "Tab",
+        Key::Enter => "Enter",
+        Key::Pause => "Pause",
+        Key::ScrollLock => "ScrollLock",
+        Key::Escape => "Escape",
+        Key::Home => "Home",
+        Key::Left => "ArrowLeft",
+        Key::Up => "ArrowUp",
+        Key::Right => "ArrowRight",
+        Key::Down => "ArrowDown",
+        Key::PageUp => "PageUp",
+        Key::PageDown => "PageDown",
+        Key::End => "End",
+        Key::Print => "PrintScreen",
+        Key::Insert => "Insert",
+        Key::Delete => "Delete",
+        Key::F1 => "F1",
+        Key::F2 => "F2",
+        Key::F3 => "F3",
+        Key::F4 => "F4",
+        Key::F5 => "F5",
+        Key::F6 => "F6",
+        Key::F7 => "F7",
+        Key::F8 => "F8",
+        Key::F9 => "F9",
+        Key::F10 => "F10",
+        Key::F11 => "F11",
+        Key::F12 => "F12",
+        _ => match key.bits() {
+            32 => "Space",
+            45 => "Minus",
+            61 => "Equal",
+            91 => "BracketLeft",
+            93 => "BracketRight",
+            92 => "Backslash",
+            59 => "Semicolon",
+            39 => "Quote",
+            96 => "Backquote",
+            44 => "Comma",
+            46 => "Period",
+            47 => "Slash",
+            _ => return None,
+        },
+    };
+
+    Some(code.to_string())
+}
+
+fn record_hotkey(mut w_input: Input) {
+    let key = fltk::app::event_key();
+    let state = fltk::app::event_state();
+
+    if is_modifier_only(key) {
+        return;
+    }
+
+    let mut parts = Vec::new();
+    if state.contains(Shortcut::Ctrl) {
+        parts.push("ctrl");
+    }
+    if state.contains(Shortcut::Alt) {
+        parts.push("alt");
+    }
+    if state.contains(Shortcut::Shift) {
+        parts.push("shift");
+    }
+    if state.contains(Shortcut::Meta) {
+        parts.push("super");
+    }
+    let keycode: String;
+    if let Some(code_str) = fltk_key_to_uievents(key) {
+        keycode = code_str;
+        parts.push(&keycode);
+    }
+    let uievents_str = parts.join("+");
+
+    match uievents_str.parse::<global_hotkey::hotkey::HotKey>() {
+        Ok(_) => {
+            w_input.set_value(&uievents_str);
+        }
+        Err(e) => {
+            crate::utils::toast::show_toast(&e.to_string());
+            println!("{}", uievents_str);
+            println!("{}", e);
+        }
     }
 }

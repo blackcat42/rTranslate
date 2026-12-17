@@ -331,7 +331,11 @@ impl TTSTab {
                 if idx > 0 {
                     let mut items = data.borrow_mut();
                     let arr_idx = (idx - 1) as usize;
-                    items[arr_idx].openai_extra = serde_json::from_str(json).unwrap_or(serde_json::Map::new());
+                    if let Ok(r) = serde_json::from_str(json) {
+                        items[arr_idx].openai_extra = r;
+                    } else {
+                        app_message("json parse error");
+                    }
                 }
             }
         });
