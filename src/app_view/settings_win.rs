@@ -73,7 +73,7 @@ impl SettingsWinView {
         main_flex.fixed(&win_btns, 40);
         main_flex.end();
         window.end();
-        window.make_modal(true);
+        //window.make_modal(true);
         window.set_callback({
             //let app_sender = self.app_sender;
             move |_| {
@@ -155,7 +155,9 @@ impl SettingsWinView {
             }
         });
         
-        window.show_with_taskbar();
+        window.show();
+        window.take_focus();
+        //crate::utils::helpers::force_focus(&window);
 
         SettingsWinView{
             window,

@@ -280,14 +280,15 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         app_view.set_status(&text, is_error, is_dict);
                     }
                     AppEvent::Message(text) => {
+                        app_message(&text);
                         //TODO: use winapi and raw window handle? native dialog?
-                        if !app_view.main_win.window.shown() {
-                            app_view.main_win.window.show();
-                            app_message(&text);
-                            app_view.main_win.window.hide();
-                        } else {
-                            app_message(&text);
-                        }                             
+                        // if !app_view.main_win.window.shown() {
+                        //     app_view.main_win.window.show();
+                        //     app_message(&text);
+                        //     app_view.main_win.window.hide();
+                        // } else {
+                        //     app_message(&text);
+                        // }                             
                     }
                     AppEvent::CloseSettings => {
                         if let Some(ref mut s) = app_view.settings_win {
