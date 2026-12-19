@@ -74,6 +74,8 @@ impl Default for Settings {
             translate_hotkey: "ctrl+KeyQ".to_string(),
             dict_hotkey: "ctrl+shift+KeyQ".to_string(),
             ocr_hotkey: "ctrl+Backquote".to_string(),
+            tts_hotkey: "ctrl+T".to_string(),
+            tts_dropdown: true,
             single_word_to_dict: false,
 
             ext_service_unload_timeout: 120,
@@ -146,6 +148,9 @@ pub struct Settings {
     pub dict_hotkey: String,
     #[serde(default)]
     pub ocr_hotkey: String,
+    #[serde(default)]
+    pub tts_hotkey: String,
+    pub tts_dropdown: bool,
     pub single_word_to_dict: bool,
 
     pub ext_service_unload_timeout: u64,

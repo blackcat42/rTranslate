@@ -301,3 +301,48 @@ pub fn try_copy_exclusive(src: &std::path::Path, dst: &std::path::Path) -> Resul
         Err(e) => Err(e.into()),
     }
 }
+
+#[cfg(target_os = "windows")]
+pub fn force_focus(win: &fltk::window::Window) {
+    use windows_sys::Win32::{
+        Foundation::{TRUE, FALSE, HWND},
+        System::Threading::{AttachThreadInput, GetCurrentThreadId},
+        UI::{
+            Input::KeyboardAndMouse::SetFocus,
+            WindowsAndMessaging::{
+                GetForegroundWindow, GetWindowThreadProcessId, IsIconic,
+                SetForegroundWindow, ShowWindow, SW_RESTORE,
+            },
+        },
+    };
+
+    unsafe {
+        let hwnd = win.raw_handle() as HWND;
+        if hwnd.is_null() {
+            return;
+        }
+
+        if IsIconic(hwnd) != 0 {
+            ShowWindow(hwnd, SW_RESTORE);
+        }
+        
+        let fg_hwnd = GetForegroundWindow();
+        if fg_hwnd.is_null() || fg_hwnd == hwnd {
+            SetForegroundWindow(hwnd);
+            SetFocus(hwnd);
+            return;
+        }
+
+        let fg_thread  = GetWindowThreadProcessId(fg_hwnd, std::ptr::null_mut());
+        let cur_thread = GetCurrentThreadId();
+        let need_attach = fg_thread != 0 && fg_thread != cur_thread;
+        let attached = need_attach && AttachThreadInput(cur_thread, fg_thread, TRUE) != 0;
+
+        SetForegroundWindow(hwnd);
+        SetFocus(hwnd);
+
+        if attached {
+            AttachThreadInput(cur_thread, fg_thread, FALSE);
+        }
+    }
+}

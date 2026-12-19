@@ -211,7 +211,7 @@ impl MainWinView {
         _col1_row1_tts_but.set_callback({
                 let s = app_sender;
                 move |_b| {
-                    s.send(AppEvent::TTString(None, None));
+                    s.send(AppEvent::TTSRun(None, None, None));
                 }
         });
     

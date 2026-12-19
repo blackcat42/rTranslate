@@ -115,4 +115,5 @@
 
     "s_ocr_note": "PP-OCRv6 small and medium support the official 50 v6 recognition languages: Simplified Chinese, \nTraditional Chinese, English, Japanese, and 46 Latin-script languages. \nPP-OCRv6 tiny follows the same set except Japanese. \n\nKorean, Cyrillic, Arabic, Devanagari, Thai, Greek, Tamil, and Telugu should continue using the \nPP-OCRv5 script-specific recognition models. Download models: \nhttps://github.com/zibo-chen/rust-paddle-ocr/models",   
 
+    "s_tts_dropdown": "TTS hotkey dropdown menu",
 }

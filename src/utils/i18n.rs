@@ -121,6 +121,7 @@ pub struct Locale {
     pub s_preprocessing_re_str_replace: String,
 
     pub s_ocr_note: String,
+    pub s_tts_dropdown: String,
     //"": "",
     
 }
@@ -168,13 +169,16 @@ pub struct Locale {
 
 pub static LOCALIZATION: LazyLock<Locale> = LazyLock::new(|| {
 
-    let locale = &GLOBAL_SETTINGS.ui_lang;
+    //let locale = &GLOBAL_SETTINGS.ui_lang;
     //let locale = get_locale().unwrap_or_else(|| "en-US".to_string());
     //let locale: String = locale.chars().take(2).collect();
 
-    let file = format!("./i18n/{}.json", locale);
+    let mut file = format!("./i18n/{}.json", GLOBAL_SETTINGS.ui_lang);
     if !std::path::Path::new(&file).exists() {
-        return Locale::default();
+        file = "./i18n/en.json".to_string();
+        if !std::path::Path::new(&file).exists() {
+            return Locale::default();
+        }
     }
 
     let l_json = std::fs::read_to_string(&file);

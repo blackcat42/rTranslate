@@ -70,6 +70,18 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
     } else {
         None
     };
+    let tts_hotkey = &GLOBAL_SETTINGS.tts_hotkey;
+    let tts_hotkey_id: Option<u32> = if !tts_hotkey.is_empty() {
+        if let Ok(hotkey) = tts_hotkey.parse::<HotKey>() {
+            let _ = manager.register(hotkey);
+            Some(hotkey.id())
+        } else {
+            app_message("Failed to parse tts hotkey");
+            None
+        }
+    } else {
+        None
+    };
 
     std::thread::spawn(move || loop {
         //dprintln!("hotkeys event loop");
@@ -336,6 +348,13 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                             } else if Some(e.id) == ocr_hotkey_id {
                                 app_sender.send(AppEvent::OCRInit);
                                 break 'hotkey_arm;
+                            } else if Some(e.id) == tts_hotkey_id {
+                                if GLOBAL_SETTINGS.tts_dropdown  {
+                                    app_view.show_tts_menu();
+                                } else {
+                                    app_sender.send(AppEvent::TTSelectedText(None, None));
+                                }
+                                break 'hotkey_arm;
                             } else {
                                 break 'hotkey_arm;
                             }
@@ -373,7 +392,7 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         } else {
                             app_view.show_popup(is_dict, hotspot);
                             //app_view.clear_ui(is_dict); //clear status, title and translation buffer
-                            if app_state.split_view > 0 {
+                            if app_state.split_view > 0 && !is_dict {
                                 break 'translate_text_arm;
                             }
                             if !is_dict {
@@ -430,9 +449,36 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                             //app_view.set_status(dict_error.to_string().as_str(), true, true);
                         }
                     }
-
-                    AppEvent::TTString(s, v) => {
-                        if let Err(e) = app_state.run_tts(s, v) {
+                    
+                    AppEvent::TTSelectedText(s, v) => {
+                        if let Some(w) = app::focus() {
+                            if let Some(display) = fltk::text::TextDisplay::from_dyn_widget(&w)
+                            && let Some(buffer) = display.buffer() {
+                                let selected = buffer.selection_text();
+                                if !selected.is_empty() 
+                                && let Err(e) = app_state.run_tts(Some(selected), s, v) {
+                                    app_message(&e.to_string());
+                                }
+                            }
+                        } else {
+                            match get_selected_text() {
+                                Ok(selected_text) => {
+                                    if let Err(e) = app_state.run_tts(Some(selected_text), s, v) {
+                                        app_message(&e.to_string());
+                                    }
+                                    //app_sender.send(AppEvent::TTString(Some(selected_text), s, v));
+                                },
+                                Err(_) => {
+                                    app_view.set_status("An error occurred while getting the selected text", true, false);
+                                    dprintln!("An error occurred while getting the selected text");
+                                    app_view.show_popup(false, true);
+                                }
+                            }
+                        }
+                        
+                    }
+                    AppEvent::TTSRun(t, s, v) => {
+                        if let Err(e) = app_state.run_tts(t, s, v) {
                             app_message(&e.to_string());
                         }
                     }

@@ -410,7 +410,7 @@ impl TranslPopupView {
                         let s = app_sender;
                         move |_b| {
                             s.send(AppEvent::SetTTSEngine(srvc.uid.clone(), tts_voice.clone()));
-                            s.send(AppEvent::TTString(Some(srvc.uid.clone()), Some(tts_voice.clone())));
+                            s.send(AppEvent::TTSRun(None, Some(srvc.uid.clone()), Some(tts_voice.clone())));
                         }
                     },
                 );
@@ -436,7 +436,7 @@ impl TranslPopupView {
                                 selected.do_callback(&tts_button); 
                             }
                         } else {
-                            s.send(AppEvent::TTString(None, None));
+                            s.send(AppEvent::TTSRun(None, None, None));
                         }
                         true
                     } else if fltk::app::event_mouse_button() == fltk::app::MouseButton::Right {

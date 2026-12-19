@@ -49,6 +49,8 @@ pub struct GeneralTab {
     hotkeys_translate_hotkey: Input,
     hotkeys_dict_hotkey: Input,
     hotkeys_ocr_hotkey: Input,
+    hotkeys_tts_hotkey: Input,
+    hotkeys_tts_dropdown: fltk::button::CheckButton,
     hotkeys_single_word_to_dict: fltk::button::CheckButton,
 
     langs_pinned_src_languages: Input,
@@ -339,6 +341,37 @@ impl GeneralTab {
             hotkeys_ocr_hotkey_wrapper.end();
             form_hotkeys.fixed(&hotkeys_ocr_hotkey_wrapper, 20);
 
+            let mut hotkeys_tts_hotkey_wrapper = Flex::default().row();
+            let hotkeys_tts_hotkey = Input::default().with_label("TTS: ");
+            let mut btn_tts_hotkey_r = Button::new(10, 10, 10, 10, "@-5circle");
+            btn_tts_hotkey_r.set_align(fltk::enums::Align::Inside | fltk::enums::Align::Center);
+            btn_tts_hotkey_r.set_frame(fltk::enums::FrameType::ThinUpBox);
+            btn_tts_hotkey_r.set_down_frame(fltk::enums::FrameType::DownBox);
+            btn_tts_hotkey_r.handle({
+                let hotkeys_tts_hotkey = hotkeys_tts_hotkey.clone();
+                move |widget, ev| match ev {
+                    Event::Focus => {
+                        widget.set_label_color(fltk::enums::Color::Red);
+                        true
+                    }
+                    Event::Unfocus => {
+                        widget.set_label_color(fltk::enums::Color::Black);
+                        true
+                    }
+                    Event::KeyDown => {
+                        record_hotkey(hotkeys_tts_hotkey.clone());
+                        true
+                    }
+                    _ => false,
+                }
+            });
+            hotkeys_tts_hotkey_wrapper.fixed(&btn_tts_hotkey_r, 20);
+            hotkeys_tts_hotkey_wrapper.end();
+            form_hotkeys.fixed(&hotkeys_tts_hotkey_wrapper, 20);
+
+            let hotkeys_tts_dropdown = fltk::button::CheckButton::default().with_label(t_s2!(s_tts_dropdown));
+            form_hotkeys.fixed(&hotkeys_tts_dropdown, 25);
+
             let hotkeys_single_word_to_dict = fltk::button::CheckButton::default().with_label(t_s2!(s_single_word_to_dict));
             form_hotkeys.fixed(&hotkeys_single_word_to_dict, 25);
 
@@ -463,6 +496,8 @@ impl GeneralTab {
                 hotkeys_translate_hotkey,
                 hotkeys_dict_hotkey,
                 hotkeys_ocr_hotkey,
+                hotkeys_tts_hotkey,
+                hotkeys_tts_dropdown,
                 hotkeys_single_word_to_dict,
 
                 langs_pinned_src_languages,
@@ -665,6 +700,8 @@ impl GeneralTab {
                 self.hotkeys_translate_hotkey.set_value(&data_all.borrow().translate_hotkey);
                 self.hotkeys_dict_hotkey.set_value(&data_all.borrow().dict_hotkey);
                 self.hotkeys_ocr_hotkey.set_value(&data_all.borrow().ocr_hotkey);
+                self.hotkeys_tts_hotkey.set_value(&data_all.borrow().tts_hotkey);
+                self.hotkeys_tts_dropdown.set_value(data_all.borrow().tts_dropdown);
                 self.hotkeys_single_word_to_dict.set_value(data_all.borrow().single_word_to_dict);
 
                 self.hotkeys_translate_hotkey.set_callback({
@@ -683,6 +720,18 @@ impl GeneralTab {
                     let data = data_all.clone();
                     move |i| {
                         data.borrow_mut().ocr_hotkey = i.value();                   
+                    }
+                });
+                self.hotkeys_tts_hotkey.set_callback({
+                    let data = data_all.clone();
+                    move |i| {
+                        data.borrow_mut().tts_hotkey = i.value();                   
+                    }
+                });
+                self.hotkeys_tts_dropdown.set_callback({
+                    let data = data_all.clone();                
+                    move |i| {
+                        data.borrow_mut().tts_dropdown = i.value();                   
                     }
                 });
                 self.hotkeys_single_word_to_dict.set_callback({
@@ -935,6 +984,7 @@ fn record_hotkey(mut w_input: Input) {
     match uievents_str.parse::<global_hotkey::hotkey::HotKey>() {
         Ok(_) => {
             w_input.set_value(&uievents_str);
+            w_input.do_callback();
         }
         Err(e) => {
             crate::utils::toast::show_toast(&e.to_string());

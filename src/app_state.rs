@@ -684,10 +684,11 @@ impl AppState {
         Ok(())
     }
     
-    pub fn run_tts(&mut self, service: Option<String>, voice: Option<String>) -> Result<()> {
+    pub fn run_tts(&mut self, src_text: Option<String>, service: Option<String>, voice: Option<String>) -> Result<()> {
         let selected_tts_service = service.unwrap_or(self.selected_tts_service.clone());
         let selected_tts_voice = voice.unwrap_or(self.selected_tts_voice.clone());
-        let (text, src_id, _is_fav) = self.insert_src(&self.src_text)?;
+        let src_text = src_text.unwrap_or(self.src_text.clone());
+        let (text, src_id, _is_fav) = self.insert_src(&src_text)?;
         let tts_file = self.check_tts_cache(src_id, &selected_tts_service, &selected_tts_voice);
 
         match tts_file {

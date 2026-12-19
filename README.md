@@ -22,6 +22,7 @@ Yet another replacement for abandoned QuestSoft QTranslate. Lightweight (6-25 MB
 - **Translate the selected text:** Ctrl + Q
 - **Dictionary:** Ctrl + Shift + Q
 - **OCR:** Ctrl + `
+- **TTS:** Ctrl + T
 
 ## Roadmap
 

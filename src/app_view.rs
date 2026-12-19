@@ -8,7 +8,7 @@ use fltk::{
     enums,
     //browser,
     //button,
-    //group,
+    group,
     image::PngImage,
     //image::IcoImage,
     //frame::Frame,
@@ -32,7 +32,7 @@ use crate::types::{
 };
 
 //use crate::utils::bbcode::{dsl_parse};
-use crate::utils::helpers::ui_scale;
+use crate::utils::helpers::{ui_scale, force_focus};
 use crate::utils::widgets::{IconExt};
 /*use crate::utils::helpers::{
     borderless_win_handler, 
@@ -71,6 +71,8 @@ pub struct AppView {
     //s_buf: text::TextBuffer,
     is_processing: Arc<AtomicBool>,
     is_streaming: Arc<AtomicBool>,
+
+    tts_win: fltk::window::Window,
 }
 
 impl AppView {
@@ -100,6 +102,123 @@ impl AppView {
         //let s_buf = fltk::text::TextBuffer::default();
 
         ////////////////////---------------BEGIN UI---------------/////////////////////
+
+        let tts_win = {
+            let width = 180;
+            let item_height = 28;
+            let mut items = Vec::new();
+            for srvc in GLOBAL_SETTINGS.tts_services.iter() {
+                if !srvc.enabled {
+                    continue;
+                }
+                for tts_voice in srvc.voices.iter() {
+                    let name = format!("{}-{}", &*srvc.name, tts_voice);
+                    items.push((name, srvc.uid.clone(), tts_voice.clone()));
+                }
+            }
+            let total_height = item_height * items.len() as i32 + 4;
+
+            let mut tts_win = fltk::window::Window::new(-500, -500, width, total_height, None);
+            tts_win.set_border(false);
+            tts_win.set_frame(enums::FrameType::BorderBox);
+            tts_win.set_color(enums::Color::from_rgb(245, 245, 245));
+
+            let mut pack = group::Pack::new(2, 2, width - 4, total_height - 4, None);
+            pack.set_spacing(0);
+
+            let state = std::rc::Rc::new(std::cell::RefCell::new(TTSMenuState {
+                buttons: Vec::with_capacity(items.len()),
+                selected: None,
+            }));
+
+            for (idx, item) in items.iter().enumerate() {
+                let (label, uid, voice) = item.clone();
+                let mut btn = fltk::button::Button::new(0, 0, width - 4, item_height, &*label);
+                btn.set_frame(enums::FrameType::FlatBox);
+                btn.set_color(enums::Color::from_rgb(245, 245, 245));
+                btn.set_selection_color(enums::Color::from_rgb(0, 120, 215));
+                btn.set_align(enums::Align::Left | enums::Align::Inside);
+                btn.clear_visible_focus();
+
+                let state_hover = std::rc::Rc::clone(&state);
+                btn.handle(move |_, ev| match ev {
+                    enums::Event::Enter => {
+                        state_hover.borrow_mut().highlight(Some(idx));
+                        true
+                    }
+                    enums::Event::Leave => {
+                        let mut st = state_hover.borrow_mut();
+                        if st.selected == Some(idx) {
+                            st.highlight(None);
+                        }
+                        true
+                    }
+                    _ => false,
+                });
+
+                let mut tts_win_clone = tts_win.clone();
+                btn.set_callback(move |_| {
+                    tts_win_clone.hide();
+                    app_sender.send(AppEvent::TTSelectedText(Some(uid.clone()), Some(voice.clone())));
+                });
+
+                state.borrow_mut().buttons.push(btn);
+            }
+
+            pack.end();
+            tts_win.end();
+
+            let state_keys = std::rc::Rc::clone(&state);
+            tts_win.handle(move |w, ev| match ev {
+                enums::Event::Unfocus => {
+                    w.hide();
+                    true
+                }
+                enums::Event::KeyDown => {
+                    let key = app::event_key();
+                    let count = state_keys.borrow().buttons.len();
+
+                    match key {
+                        enums::Key::Escape => {
+                            w.hide();
+                            true
+                        }
+                        enums::Key::Down => {
+                            let mut st = state_keys.borrow_mut();
+                            let next = match st.selected {
+                                Some(i) => (i + 1) % count,
+                                None => 0,
+                            };
+                            st.highlight(Some(next));
+                            true
+                        }
+                        enums::Key::Up => {
+                            let mut st = state_keys.borrow_mut();
+                            let prev = match st.selected {
+                                Some(0) | None => count.saturating_sub(1),
+                                Some(i) => i - 1,
+                            };
+                            st.highlight(Some(prev));
+                            true
+                        }
+                        enums::Key::Enter => {
+                            let selected_btn = {
+                                let st = state_keys.borrow();
+                                st.selected.and_then(|i| st.buttons.get(i).cloned())
+                            };
+                            if let Some(mut btn) = selected_btn {
+                                btn.do_callback();
+                            }
+                            true
+                        }
+                        _ => false,
+                    }
+                }
+                _ => false,
+            });
+            tts_win
+        };
+        
 
         let mut tooltip_win = fltk::window::OverlayWindow::default().with_size(ui_scale(160), ui_scale(20));
         let mut tooltip_text = fltk::frame::Frame::default().size_of_parent().center_of_parent();
@@ -143,9 +262,22 @@ impl AppView {
 
             is_processing: Arc::new(AtomicBool::new(false)),
             is_streaming: Arc::new(AtomicBool::new(false)),
+
+            tts_win
         }
     }
 
+    pub fn show_tts_menu(&mut self) {
+        let (mouse_x, mouse_y) = app::get_mouse();
+        self.tts_win.set_pos(mouse_x, mouse_y);
+        self.tts_win.show();
+        app::flush();
+        //app::check();
+
+        #[cfg(target_os = "windows")]
+        force_focus(&self.tts_win);
+    }
+    
     pub fn set_waiting(&mut self, text: Option<String>, is_dict: bool, show_stop_btn: bool) {
         self.is_processing.store(true, Ordering::Relaxed);
         if show_stop_btn {
@@ -640,4 +772,27 @@ impl AppView {
         });
     }
     
+}
+
+struct TTSMenuState {
+    buttons: Vec<fltk::button::Button>,
+    selected: Option<usize>,
+}
+
+impl TTSMenuState {
+    fn highlight(&mut self, new_idx: Option<usize>) {
+        let bg_normal = enums::Color::from_rgb(245, 245, 245);
+        let bg_hover = enums::Color::from_rgb(220, 235, 250);
+
+        if let Some(old) = self.selected && let Some(btn) = self.buttons.get_mut(old) {
+            btn.set_color(bg_normal);
+            btn.redraw();
+        }
+
+        self.selected = new_idx;
+        if let Some(new) = self.selected && let Some(btn) = self.buttons.get_mut(new) {
+            btn.set_color(bg_hover);
+            btn.redraw();
+        }
+    }
 }
