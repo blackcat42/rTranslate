@@ -516,10 +516,10 @@ impl AppState {
         Ok(())
     }
 
-    pub fn set_src_text(&mut self, text: &str, is_dict: bool) -> Result<()> {
+    pub fn set_src_text(&mut self, text: &str, is_dict: bool, should_update: bool) -> Result<()> {
 
         self.app_sender.send(AppEvent::ClearUi(is_dict));
-        let (text, src_id, is_fav) = self.insert_src(text)?;
+        let (text, src_id, is_fav) = self.insert_src(text, should_update)?;
         self.src_id = src_id;
 
         if is_dict {
@@ -625,14 +625,16 @@ impl AppState {
             )
         };
 
-        match cached_transl {
+        match cached_transl { 
             Some(t) => {
                 let tr_uid = self.selected_translator.clone();
                 let mut tr_name = "".to_string();
                 if let Some(tr) = self.translators.get(tr_uid.as_str()) {
                     tr_name = tr.get_name().to_string();
                 }
-
+                if !fail_if_not_exist {
+                    self.update_history_browser();
+                }
                 self.app_sender.send(AppEvent::UpdateUi(UIState {
                     src_text: selected_text,
                     tr_uid: Some(tr_uid), 
@@ -714,7 +716,9 @@ impl AppState {
                 if let Some(d) = self.dictionaries.get(dict_uid.as_str()) {
                     dict_name = d.get_name().to_string();
                 }
-
+                if !fail_if_not_exist {
+                    self.update_history_browser();
+                }
                 self.app_sender.send(AppEvent::UpdateUiDict(UIStateDict {
                     src_id: Some(self.src_id),
                     src_text_dict: selected_text,
@@ -750,7 +754,7 @@ impl AppState {
         let selected_tts_service = service.unwrap_or(self.selected_tts_service.clone());
         let selected_tts_voice = voice.unwrap_or(self.selected_tts_voice.clone());
         let src_text = src_text.unwrap_or(self.src_text.clone());
-        let (text, src_id, _is_fav) = self.insert_src(&src_text)?;
+        let (text, src_id, _is_fav) = self.insert_src(&src_text, false)?;
         let tts_file = self.check_tts_cache(src_id, &selected_tts_service, &selected_tts_voice);
 
         match tts_file {
@@ -828,7 +832,7 @@ impl AppState {
 
     pub fn run_prnn(&mut self, index: i32, force: bool, selected_prnn_source: Option<String>) -> Result<()> {
         let selected_prnn_source = selected_prnn_source.unwrap_or(self.selected_prnn_source.clone());
-        let (text, src_id, _is_fav) = self.insert_src(&self.src_text_dict)?;
+        let (text, src_id, _is_fav) = self.insert_src(&self.src_text_dict, false)?;
         let tts_file = if !force {
             self.check_prnn_cache(src_id, &selected_prnn_source, index)
         } else {
@@ -1066,10 +1070,10 @@ impl AppState {
             return Ok(0);
         }
         if let Some(db) = db_ref {
-            db.execute(
-                "UPDATE src SET updated_at = unixepoch() WHERE id = ?1",
-                params![src_id],
-            )?;
+            // db.execute(
+            //     "UPDATE src SET updated_at = unixepoch() WHERE id = ?1",
+            //     params![src_id],
+            // )?;
             db.execute(
                 "REPLACE INTO transl (src_id, transl_service_uid, src, target, text) VALUES (?1, ?2, ?3, ?4, ?5)",
                 params![src_id, tr_uid, src, target, translation_text],
@@ -1094,10 +1098,11 @@ impl AppState {
             //let selected_translator = selected_translator;
             //let src = src.as_ref();
             //let target = target.as_ref();
-            db.execute(
-                "UPDATE src SET updated_at = unixepoch() WHERE id = ?1",
-                params![src_id],
-            )?;
+
+            // db.execute(
+            //     "UPDATE src SET updated_at = unixepoch() WHERE id = ?1",
+            //     params![src_id],
+            // )?;
             if let Some(src) = src && let Some(target) = target {
                 db.execute(
                     "REPLACE INTO dict (src_id, dict_service_uid, src, target, text) VALUES (?1, ?2, ?3, ?4, ?5)",
@@ -1117,7 +1122,7 @@ impl AppState {
         }
     }
 
-    pub fn insert_src(&self, text: &str) -> Result<(String, i64, bool)> {
+    pub fn insert_src(&self, text: &str, should_update: bool) -> Result<(String, i64, bool)> {
         let text = text.replace("\r\n", "\n");
 
         //remove hardcoded line-breaks
@@ -1160,6 +1165,12 @@ impl AppState {
             match src_id {
                 Ok((id, fav)) => {
                     dprintln!("cached src found");
+                    if should_update {
+                        db.execute(
+                            "UPDATE src SET updated_at = unixepoch() WHERE id = ?1",
+                            params![id],
+                        )?;
+                    }
                     Ok((text, id, fav))
                 }
                 Err(_) => {
@@ -1183,7 +1194,7 @@ impl AppState {
         } else {
             src_id = self.insert_src(self.src_text.as_str())?.0;
         }*/
-        let src_id = self.insert_src(text)?.1;
+        let src_id = self.insert_src(text, false)?.1;
 
         let db_ref = &self.db;
         if !GLOBAL_SETTINGS.use_db || db_ref.is_none() {

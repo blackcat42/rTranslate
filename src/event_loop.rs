@@ -175,8 +175,8 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         app_view.update_fav_browser(state);
                     }
                     AppEvent::UpdateTTSBrowser(src_text, tts_arr, prnn_arr) => {
-                        let _ = app_state.set_src_text(&src_text, false);
-                        let _ = app_state.set_src_text(&src_text, true);
+                        let _ = app_state.set_src_text(&src_text, false, false);
+                        let _ = app_state.set_src_text(&src_text, true, false);
                         let _ = app_state.translate(true, false);
                         let _ = app_state.request_dict_entry(true, false);
                         app_view.set_tts_browser_data(tts_arr);
@@ -387,7 +387,7 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                            && text.trim().unicode_words().count() == 1 {
                             is_dict = true;
                         }
-                        if let Err(set_src_error) = app_state.set_src_text(&text, is_dict) {
+                        if let Err(set_src_error) = app_state.set_src_text(&text, is_dict, true) {
                             app_view.set_status(set_src_error.to_string().as_str(), true, is_dict);
                             app_view.show_popup(is_dict, hotspot);
                         } else {
@@ -415,8 +415,9 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         if app_state.split_view > 0 && !check_buf && !force {
                             fail_if_not_exist = true;
                         }
+                        let should_update = !fail_if_not_exist;
                         if check_buf && (app_view.src_buf.text() != app_view.transl_popup.src)
-                            && let Err(set_src_error) = app_state.set_src_text(&app_view.src_buf.text(), false) {
+                            && let Err(set_src_error) = app_state.set_src_text(&app_view.src_buf.text(), false, should_update) {
                                 app_view.set_status(set_src_error.to_string().as_str(), true, false);
                                 break 'translate_arm;
                         }
@@ -428,13 +429,14 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                     }
                     AppEvent::RequestDictEntry(text, fail_if_not_exist, force, check_buf) => 'request_dict_arm: {
                         //app_view.clear_ui(true);
+                        let should_update = !fail_if_not_exist;
                         if let Some(t) = text {
-                           if let Err(set_src_error) = app_state.set_src_text(&t, true) {
+                           if let Err(set_src_error) = app_state.set_src_text(&t, true, should_update) {
                                 app_view.set_status(set_src_error.to_string().as_str(), true, true);
                                 break 'request_dict_arm;
                             } 
                         } else if check_buf && (app_view.src_buf.text() != app_view.dict_popup.src_dict) { //only src_buf in main_window is editable
-                            if let Err(set_src_error) = app_state.set_src_text(&app_view.src_buf.text(), true) {
+                            if let Err(set_src_error) = app_state.set_src_text(&app_view.src_buf.text(), true, should_update) {
                                 app_view.set_status(set_src_error.to_string().as_str(), true, true);
                                 break 'request_dict_arm;
                             }
@@ -447,7 +449,7 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                     }
                     AppEvent::SendToDict() => {
                         //app_view.clear_ui(true);
-                        if let Err(set_src_error) = app_state.set_src_text(&app_view.transl_popup.src, true) {
+                        if let Err(set_src_error) = app_state.set_src_text(&app_view.transl_popup.src, true, true) {
                             app_sender.send(AppEvent::SetReady(Some(set_src_error.to_string()), false));
                             //app_view.set_status(set_src_error.to_string().as_str(), true, true);
                         } else if let Err(dict_error) = app_state.request_dict_entry(false, false) {
@@ -589,7 +591,7 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         }
                     }
                     AppEvent::SaveSrcText(s) => {
-                        let _ = app_state.insert_src(&s);
+                        let _ = app_state.insert_src(&s, true);
                         let _ = app_state.update_history_browser();
                     }
 
@@ -597,12 +599,12 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         if let Ok(prev_text) = app_state.find_prev_src(app_state.src_id) {
                             
                             if !is_dict {
-                                let _ = app_state.set_src_text(&prev_text, false);
+                                let _ = app_state.set_src_text(&prev_text, false, false);
                                 if let Err(tr_error) = app_state.translate(true, false) {
                                     app_sender.send(AppEvent::SetReady(Some(tr_error.to_string()), false));
                                 }
                             } else {
-                                let _ = app_state.set_src_text(&prev_text, true);
+                                let _ = app_state.set_src_text(&prev_text, true, false);
                                 if let Err(tr_error) = app_state.request_dict_entry(true, false) {
                                     app_sender.send(AppEvent::SetReady(Some(tr_error.to_string()), true));
                                 }
@@ -619,12 +621,12 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         if let Ok(prev_text) = app_state.find_next_src(app_state.src_id) {
                             
                             if !is_dict {
-                                let _ = app_state.set_src_text(&prev_text, false);
+                                let _ = app_state.set_src_text(&prev_text, false, false);
                                 if let Err(tr_error) = app_state.translate(true, false) {
                                     app_sender.send(AppEvent::SetReady(Some(tr_error.to_string()), false));
                                 }
                             } else {
-                                let _ = app_state.set_src_text(&prev_text, true);
+                                let _ = app_state.set_src_text(&prev_text, true, false);
                                 if let Err(tr_error) = app_state.request_dict_entry(true, false) {
                                     app_sender.send(AppEvent::SetReady(Some(tr_error.to_string()), true));
                                 }
