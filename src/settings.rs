@@ -107,6 +107,8 @@ impl Default for Settings {
 
             hide_after_copy: false,
             show_replace_btn: true,
+            show_copy_btn: true,
+            show_history_btns: true,
         }
     }
 }
@@ -202,6 +204,10 @@ pub struct Settings {
     pub hide_after_copy: bool,
     #[serde(default = "default_as_true")]
     pub show_replace_btn: bool,
+    #[serde(default = "default_as_true")]
+    pub show_copy_btn: bool,
+    #[serde(default = "default_as_true")]
+    pub show_history_btns: bool,
 }
 
 #[derive(Serialize, Deserialize, Debug, Default, Clone, PartialEq, EnumIter)]

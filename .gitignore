@@ -33,8 +33,6 @@ target
 /assets_other/
 *.sublime-project
 *.sublime-workspace
-/todo.txt
-/todo_api.txt
 /dist/*.json
 /dist/cookies/*.txt
 

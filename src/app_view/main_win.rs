@@ -162,7 +162,7 @@ impl MainWinView {
                     let s = app_sender;
                     move |_b| {
                         s.send(AppEvent::SetDict(dict_ch.uid.clone()));
-                        s.send(AppEvent::RequestDictEntry(true, false, false));
+                        s.send(AppEvent::RequestDictEntry(None, true, false, false));
                     }
                 },
             );
@@ -171,7 +171,7 @@ impl MainWinView {
         run_dict_btn_main.set_callback({
                 let s = app_sender;
                 move |_b| {
-                    s.send(AppEvent::RequestDictEntry(false, true, true));
+                    s.send(AppEvent::RequestDictEntry(None, false, true, true));
                 }
         });
         col_left_row_dict.fixed(&run_dict_btn_main, ui_scale(150));

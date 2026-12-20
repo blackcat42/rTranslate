@@ -45,7 +45,7 @@ pub enum AppEvent {
     //TODO: struct variants
     TranslateText(String, bool, bool),
     TranslateExistingText(bool, bool, bool),
-    RequestDictEntry(bool, bool, bool),
+    RequestDictEntry(Option<String>, bool, bool, bool),
     SendToDict(),
     TTSelectedText(Option<String>, Option<String>),
     TTSRun(Option<String>, Option<String>, Option<String>),
@@ -86,6 +86,8 @@ pub enum AppEvent {
 
     AppendToStreamBuf(String),
 
+    Previous(bool),
+    Next(bool),
 }
 
 

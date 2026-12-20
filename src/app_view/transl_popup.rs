@@ -52,7 +52,8 @@ pub struct TranslPopupView {
     pub src: String, //todo: use app_state.src_text
     pub window: DoubleWindow,
     pub stop_button: button::Button,
-    pub last_tts_path: Rc<RefCell<Option<String>>>
+    pub last_tts_path: Rc<RefCell<Option<String>>>,
+    pub history_btns: Option<(button::Button, button::Button)>,
 }
 
 impl TranslPopupView {
@@ -79,25 +80,27 @@ impl TranslPopupView {
         //close_button.set_tooltip(t!(close));
         close_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(close));
         
-        if GLOBAL_SETTINGS.show_replace_btn {
-            let _space_btn_0 = Frame::default();
-            flex_titlebar.fixed(&_space_btn_0, ui_scale(1));
-        }
-        let mut copy_button = button::Button::new(ui_scale(5), ui_scale(5), ui_scale(18), ui_scale(18), "");
-        copy_button.set_png_icon("copy");
-        copy_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(copy));
-        flex_titlebar.fixed(&copy_button, ui_scale(18));
-        copy_button.set_callback({
-            let s = app_sender;
-            let mut win_popup = window.clone();
-            move |_| {
-                s.send(AppEvent::Copy(false));
-                //s.send(AppEvent::CopyAndReplace(false));
-                if GLOBAL_SETTINGS.hide_after_copy {
-                    win_popup.hide();
+        //if GLOBAL_SETTINGS.show_replace_btn {
+            //let _space_btn_0 = Frame::default();
+            //flex_titlebar.fixed(&_space_btn_0, ui_scale(1));
+        //}
+        if GLOBAL_SETTINGS.show_copy_btn {
+            let mut copy_button = button::Button::new(ui_scale(5), ui_scale(5), ui_scale(18), ui_scale(18), "");
+            copy_button.set_png_icon("copy");
+            copy_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(copy));
+            flex_titlebar.fixed(&copy_button, ui_scale(18));
+            copy_button.set_callback({
+                let s = app_sender;
+                let mut win_popup = window.clone();
+                move |_| {
+                    s.send(AppEvent::Copy(false));
+                    //s.send(AppEvent::CopyAndReplace(false));
+                    if GLOBAL_SETTINGS.hide_after_copy {
+                        win_popup.hide();
+                    }
                 }
-            }
-        });
+            });
+        }
         
         if GLOBAL_SETTINGS.show_replace_btn {
             let mut replace_button = button::Button::new(ui_scale(5), ui_scale(5), ui_scale(18), ui_scale(18), "");
@@ -115,6 +118,36 @@ impl TranslPopupView {
                 }
             });
         }
+
+        let history_btns = if GLOBAL_SETTINGS.show_history_btns {
+            let _space_btn_0 = Frame::default();
+            flex_titlebar.fixed(&_space_btn_0, ui_scale(1));
+            
+            let mut prev_button = button::Button::new(ui_scale(5), ui_scale(5), ui_scale(18), ui_scale(18), "");
+            prev_button.set_png_icon("prev");
+            //prev_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(replace));
+            flex_titlebar.fixed(&prev_button, ui_scale(18));
+            prev_button.set_callback({
+                let s = app_sender;
+                move |_| {
+                    s.send(AppEvent::Previous(false));
+                }
+            });
+            let mut next_button = button::Button::new(ui_scale(5), ui_scale(5), ui_scale(18), ui_scale(18), "");
+            next_button.set_png_icon("next");
+            //next_button.with_overlay_tooltip(&tooltip_win, &tooltip_text, t!(replace));
+            flex_titlebar.fixed(&next_button, ui_scale(18));
+            next_button.set_callback({
+                let s = app_sender;
+                move |_| {
+                    s.send(AppEvent::Next(false));
+                }
+            });
+            next_button.deactivate();
+            Some((prev_button, next_button))
+        } else {
+            None
+        };
         
 
         let mut stop_button = button::Button::new(ui_scale(5), ui_scale(5), ui_scale(18), ui_scale(18), "");
@@ -567,6 +600,7 @@ impl TranslPopupView {
             stop_button,
             src: "".to_string(),
             last_tts_path,
+            history_btns
 		}
     }
 

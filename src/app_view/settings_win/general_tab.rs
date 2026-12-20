@@ -45,6 +45,8 @@ pub struct GeneralTab {
     ui_prnn_button_dropdown: fltk::button::CheckButton,
     ui_hide_after_copy: fltk::button::CheckButton,
     ui_show_replace_btn: fltk::button::CheckButton,
+    ui_show_copy_btn: fltk::button::CheckButton,
+    ui_show_history_btns: fltk::button::CheckButton,
 
     hotkeys_translate_hotkey: Input,
     hotkeys_dict_hotkey: Input,
@@ -243,8 +245,12 @@ impl GeneralTab {
 
             let ui_hide_after_copy = fltk::button::CheckButton::default().with_label("  Hide popup after copy/replace");
             form_ui.fixed(&ui_hide_after_copy, 25);
+            let ui_show_copy_btn = fltk::button::CheckButton::default().with_label("  Show copy button");
+            form_ui.fixed(&ui_show_copy_btn, 25);
             let ui_show_replace_btn = fltk::button::CheckButton::default().with_label("  Show replace button");
             form_ui.fixed(&ui_show_replace_btn, 25);
+            let ui_show_history_btns = fltk::button::CheckButton::default().with_label("  Show history buttons");
+            form_ui.fixed(&ui_show_history_btns, 25);
 
             form_ui.end();
             tab_general_ui.end();
@@ -492,6 +498,8 @@ impl GeneralTab {
                 ui_prnn_button_dropdown,
                 ui_hide_after_copy,
                 ui_show_replace_btn,
+                ui_show_copy_btn,
+                ui_show_history_btns,
 
                 hotkeys_translate_hotkey,
                 hotkeys_dict_hotkey,
@@ -608,6 +616,8 @@ impl GeneralTab {
                 self.ui_prnn_button_dropdown.set_value(data_all.borrow().prnn_button_dropdown);
                 self.ui_hide_after_copy.set_value(data_all.borrow().hide_after_copy);
                 self.ui_show_replace_btn.set_value(data_all.borrow().show_replace_btn);
+                self.ui_show_copy_btn.set_value(data_all.borrow().show_copy_btn);
+                self.ui_show_history_btns.set_value(data_all.borrow().show_history_btns);
 
                 self.ui_enable_fltk_dpi_scaling.set_callback({
                     let data = data_all.clone();                
@@ -692,6 +702,18 @@ impl GeneralTab {
                     let data = data_all.clone();                
                     move |i| {
                         data.borrow_mut().show_replace_btn = i.value();                   
+                    }
+                });
+                self.ui_show_copy_btn.set_callback({
+                    let data = data_all.clone();                
+                    move |i| {
+                        data.borrow_mut().show_copy_btn = i.value();                   
+                    }
+                });
+                self.ui_show_history_btns.set_callback({
+                    let data = data_all.clone();                
+                    move |i| {
+                        data.borrow_mut().show_history_btns = i.value();                   
                     }
                 });
 

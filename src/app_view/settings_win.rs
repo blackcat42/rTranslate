@@ -26,7 +26,7 @@ mod ocr_tab;
 
 mod general_tab;
 
-use crate::utils::widgets::TaskbarExt;
+//use crate::utils::widgets::TaskbarExt;
 
 
 
@@ -156,7 +156,7 @@ impl SettingsWinView {
         });
         
         window.show();
-        window.take_focus();
+        let _ = window.take_focus();
         //crate::utils::helpers::force_focus(&window);
 
         SettingsWinView{

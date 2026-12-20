@@ -326,6 +326,68 @@ impl AppState {
         }
     }
 
+    pub fn find_prev_src(&mut self, mut id: i64) -> Result<String> {
+        let db_ref = &self.db;
+        if !GLOBAL_SETTINGS.use_db || db_ref.is_none() {
+            return Err(anyhow!("err"));
+        }
+
+        if let Some(db) = db_ref {
+            if id < 1 {
+                id = db.query_row(
+                    "SELECT id FROM src ORDER BY updated_at DESC, id DESC LIMIT 1",
+                    params![],
+                    |row| {
+                        let id = row.get(0)?;
+                        Ok(id)
+                    },
+                )?;
+                let src_text = db.query_row(
+                    "SELECT text FROM src WHERE id = ?1",
+                    params![id],
+                    |row| {
+                        let text = row.get(0)?;
+                        Ok(text)
+                    },
+                );
+                src_text.map_err(|e| anyhow!("{}", e))
+            } else {
+                let src_text = db.query_row(
+                    "SELECT text FROM src WHERE (updated_at, id) < (SELECT updated_at, id FROM src WHERE id = ?1) ORDER BY updated_at DESC, id DESC LIMIT 1",
+                    params![id],
+                    |row| {
+                        let text = row.get(0)?;
+                        Ok(text)
+                    },
+                );
+                src_text.map_err(|e| anyhow!("{}", e))
+            }
+        } else {
+            Err(anyhow!("err"))
+        }
+    }
+    pub fn find_next_src(&mut self, id: i64) -> Result<String> {
+        let db_ref = &self.db;
+        if !GLOBAL_SETTINGS.use_db || db_ref.is_none() {
+            return Err(anyhow!("err"));
+        }
+
+        if let Some(db) = db_ref {
+            let src_text = db.query_row(
+                "SELECT text FROM src WHERE (updated_at, id) > (SELECT updated_at, id FROM src WHERE id = ?1) ORDER BY updated_at ASC, id ASC LIMIT 1",
+                params![id],
+                |row| {
+                    let text = row.get(0)?;
+                    Ok(text)
+                },
+            );
+            src_text.map_err(|e| anyhow!("{}", e))
+        } else {
+            Err(anyhow!("err"))
+        }
+    }
+    
+
     pub fn update_fav_browser(&mut self) -> Result<()> {
         let db_ref = &self.db;
         if !GLOBAL_SETTINGS.use_db || db_ref.is_none() {

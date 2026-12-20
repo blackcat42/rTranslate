@@ -426,9 +426,14 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                             //app_view.set_status(error.to_string().as_str(), true, false);
                         }
                     }
-                    AppEvent::RequestDictEntry(fail_if_not_exist, force, check_buf) => 'request_dict_arm: {
+                    AppEvent::RequestDictEntry(text, fail_if_not_exist, force, check_buf) => 'request_dict_arm: {
                         //app_view.clear_ui(true);
-                        if check_buf && (app_view.src_buf.text() != app_view.dict_popup.src_dict) { //only src_buf in main_window is editable
+                        if let Some(t) = text {
+                           if let Err(set_src_error) = app_state.set_src_text(&t, true) {
+                                app_view.set_status(set_src_error.to_string().as_str(), true, true);
+                                break 'request_dict_arm;
+                            } 
+                        } else if check_buf && (app_view.src_buf.text() != app_view.dict_popup.src_dict) { //only src_buf in main_window is editable
                             if let Err(set_src_error) = app_state.set_src_text(&app_view.src_buf.text(), true) {
                                 app_view.set_status(set_src_error.to_string().as_str(), true, true);
                                 break 'request_dict_arm;
@@ -586,6 +591,53 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                     AppEvent::SaveSrcText(s) => {
                         let _ = app_state.insert_src(&s);
                         let _ = app_state.update_history_browser();
+                    }
+
+                    AppEvent::Previous(is_dict) => {
+                        if let Ok(prev_text) = app_state.find_prev_src(app_state.src_id) {
+                            
+                            if !is_dict {
+                                let _ = app_state.set_src_text(&prev_text, false);
+                                if let Err(tr_error) = app_state.translate(true, false) {
+                                    app_sender.send(AppEvent::SetReady(Some(tr_error.to_string()), false));
+                                }
+                            } else {
+                                let _ = app_state.set_src_text(&prev_text, true);
+                                if let Err(tr_error) = app_state.request_dict_entry(true, false) {
+                                    app_sender.send(AppEvent::SetReady(Some(tr_error.to_string()), true));
+                                }
+                            }
+                            if let Some(ref mut btns) = app_view.transl_popup.history_btns {
+                                btns.1.activate();
+                            }
+                            if let Some(ref mut btns) = app_view.dict_popup.history_btns {
+                                btns.1.activate();
+                            }
+                        }
+                    }
+                    AppEvent::Next(is_dict) => {
+                        if let Ok(prev_text) = app_state.find_next_src(app_state.src_id) {
+                            
+                            if !is_dict {
+                                let _ = app_state.set_src_text(&prev_text, false);
+                                if let Err(tr_error) = app_state.translate(true, false) {
+                                    app_sender.send(AppEvent::SetReady(Some(tr_error.to_string()), false));
+                                }
+                            } else {
+                                let _ = app_state.set_src_text(&prev_text, true);
+                                if let Err(tr_error) = app_state.request_dict_entry(true, false) {
+                                    app_sender.send(AppEvent::SetReady(Some(tr_error.to_string()), true));
+                                }
+                            }
+                            
+                        } else {
+                            if let Some(ref mut btns) = app_view.transl_popup.history_btns {
+                                btns.1.deactivate();
+                            }
+                            if let Some(ref mut btns) = app_view.dict_popup.history_btns {
+                                btns.1.deactivate();
+                            }
+                        }
                     }
                 }
             } else {

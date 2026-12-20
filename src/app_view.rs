@@ -493,6 +493,7 @@ impl AppView {
             self.dict_popup.src_dict = src_text_dict;
             self.dict_popup.prnn_index = -1;
             self.dict_popup.set_last_prnn_path(None);
+            self.dict_popup.txt_src_popup_dict.set_value(&self.dict_popup.src_dict);
         } else if src_text_dict != self.dict_popup.src_dict {
             return;
         }
