@@ -310,8 +310,9 @@ pub fn force_focus(win: &fltk::window::Window) {
         UI::{
             Input::KeyboardAndMouse::SetFocus,
             WindowsAndMessaging::{
-                GetForegroundWindow, GetWindowThreadProcessId, IsIconic,
-                SetForegroundWindow, ShowWindow, SW_RESTORE,
+                GetForegroundWindow, GetWindowThreadProcessId, IsIconic, SetWindowPos,
+                SetForegroundWindow, ShowWindow, 
+                SW_RESTORE, HWND_TOPMOST, SWP_NOMOVE, SWP_NOSIZE
             },
         },
     };
@@ -325,6 +326,13 @@ pub fn force_focus(win: &fltk::window::Window) {
         if IsIconic(hwnd) != 0 {
             ShowWindow(hwnd, SW_RESTORE);
         }
+        
+        SetWindowPos(
+            hwnd,
+            HWND_TOPMOST,
+            0, 0, 0, 0,
+            SWP_NOMOVE | SWP_NOSIZE,
+        );
         
         let fg_hwnd = GetForegroundWindow();
         if fg_hwnd.is_null() || fg_hwnd == hwnd {
