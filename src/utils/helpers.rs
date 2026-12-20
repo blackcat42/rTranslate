@@ -116,9 +116,9 @@ pub fn borderless_win_handler(
             //println!("win_right_inner: {}", window.pixel_w());
             coords.initial_window_height = win_bottom;
             coords.initial_window_width = win_right;
-            coords.init_on_border_left = ex < win_left + margin && ex > win_left;
+            coords.init_on_border_left = ex < win_left + margin && ex >= win_left;
             coords.init_on_border_right = ex > win_right - margin && ex < win_right;
-            coords.init_on_border_top = ey < win_top + margin && ey > win_top;
+            coords.init_on_border_top = ey < win_top + margin && ey >= win_top;
             coords.init_on_border_bottom = ey > win_bottom - margin && ey < win_bottom;
             true
         }
