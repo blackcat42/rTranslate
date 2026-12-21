@@ -633,7 +633,7 @@ impl AppState {
                     tr_name = tr.get_name().to_string();
                 }
                 if !fail_if_not_exist {
-                    self.update_history_browser();
+                    let _ = self.update_history_browser();
                 }
                 self.app_sender.send(AppEvent::UpdateUi(UIState {
                     src_text: selected_text,
@@ -717,7 +717,7 @@ impl AppState {
                     dict_name = d.get_name().to_string();
                 }
                 if !fail_if_not_exist {
-                    self.update_history_browser();
+                    let _ = self.update_history_browser();
                 }
                 self.app_sender.send(AppEvent::UpdateUiDict(UIStateDict {
                     src_id: Some(self.src_id),

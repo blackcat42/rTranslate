@@ -720,11 +720,14 @@ impl AppView {
         }
     }
 
-    pub fn show_popup(&mut self, show_dict: bool, hotspot: bool) {
+    pub fn show_popup(&mut self, show_dict: bool, mut hotspot: bool) {
         let win = if show_dict { &mut self.dict_popup.window } else { &mut self.transl_popup.window };
-
-        win.hide();
-        win.show();
+        if win.shown() {
+             hotspot = false
+        } else {
+            win.hide();
+            win.show();
+        }
 
         let mut scale = win.pixels_per_unit();
         if hotspot {
