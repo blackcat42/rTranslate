@@ -111,6 +111,7 @@ fn send_tr_request(srvc_uid: &str, selected_text: String, src_lang: Lang, target
     //TODO: /v1/translateHtml does not preserve line breaks (and if we put an array of strings, they will not share context)
 
     //let selected_text: String = selected_text.lines().map(|s| serde_json::to_string(s).unwrap_or("\"\"".to_string())).filter(|item| *item != "\"\"".to_string()).collect::<Vec<String>>().join(","); //array of strings (serialized)
+    let selected_text = format!("<pre>{}</pre>", selected_text);
     let selected_text = serde_json::to_string(&selected_text)?;
     let src_lang_ref = serde_json::to_string(src_lang_ref)?;
     let target_lang = serde_json::to_string(target_lang.as_ref())?;
@@ -181,7 +182,10 @@ fn send_tr_request(srvc_uid: &str, selected_text: String, src_lang: Lang, target
 
             if response.chars().count() > 1 {
                 response = html_escape::decode_html_entities(&response).to_string();
-                Ok((response, src_lng_suggested))
+                let response_s = response.trim();
+                let response_s = response_s.strip_prefix("<pre>").unwrap_or(response_s);
+                let response_s = response_s.strip_suffix("</pre>").unwrap_or(response_s).to_string();
+                Ok((response_s, src_lng_suggested))
             } else {
                 Err(anyhow!("error"))
             }
