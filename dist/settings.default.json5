@@ -491,6 +491,9 @@
     "show_replace_btn": false,
     "show_copy_btn": true,
     "show_history_btns": true,
+    "tray_icon_clck": 4,
+    "tray_icon_dblclck": 1,
+    "tray_icon_mddlclck": 0,
 
     /*
      * ======================================

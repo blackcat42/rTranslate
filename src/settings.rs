@@ -14,7 +14,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 //SETTINGS
 fn default_as_true() -> bool { true }
 fn default_as_false() -> bool { false } //explicit is better
-//fn default_as_one() -> i32 { 1 }
+fn default_as_one() -> i32 { 1 }
 fn default_as_minus_one() -> i32 { -1 }
 fn default_as_float_one() -> f32 { 1.0 }
 fn default_prompt() -> String { ".\\prompts\\default.txt".to_string()}
@@ -109,6 +109,9 @@ impl Default for Settings {
             show_replace_btn: true,
             show_copy_btn: true,
             show_history_btns: true,
+            tray_icon_clck: 4,
+            tray_icon_dblclck: 1,
+            tray_icon_mddlclck: 0,
         }
     }
 }
@@ -208,6 +211,12 @@ pub struct Settings {
     pub show_copy_btn: bool,
     #[serde(default = "default_as_true")]
     pub show_history_btns: bool,
+    #[serde(default = "default_as_one")]
+    pub tray_icon_clck: i32,
+    #[serde(default = "default_as_one")]
+    pub tray_icon_dblclck: i32,
+    #[serde(default)]
+    pub tray_icon_mddlclck: i32,
 }
 
 #[derive(Serialize, Deserialize, Debug, Default, Clone, PartialEq, EnumIter)]

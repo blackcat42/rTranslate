@@ -169,9 +169,34 @@ fn main() {
         }
     }).unwrap();
 
+    tray.inner_mut().set_leftclick_callback({
+        move || {
+            match GLOBAL_SETTINGS.tray_icon_clck {
+                1 => app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowMainWin)),
+                2 => app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowPopupWin)),
+                3 => app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowPopupDictWin)),
+                _ => {}
+            }
+        }
+    });
     tray.inner_mut().set_doubleclick_callback({
         move || {
-            app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowMainWin));
+            match GLOBAL_SETTINGS.tray_icon_dblclck {
+                1 => app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowMainWin)),
+                2 => app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowPopupWin)),
+                3 => app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowPopupDictWin)),
+                _ => {}
+            }
+        }
+    });
+    tray.inner_mut().set_middleclick_callback({
+        move || {
+            match GLOBAL_SETTINGS.tray_icon_mddlclck {
+                1 => app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowMainWin)),
+                2 => app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowPopupWin)),
+                3 => app_sender.send(AppEvent::TrayMenuEvent(TrayEvent::ShowPopupDictWin)),
+                _ => {}
+            }
         }
     });
 

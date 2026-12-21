@@ -47,6 +47,9 @@ pub struct GeneralTab {
     ui_show_replace_btn: fltk::button::CheckButton,
     ui_show_copy_btn: fltk::button::CheckButton,
     ui_show_history_btns: fltk::button::CheckButton,
+    ui_tray_icon_clck: fltk::input::IntInput,
+    ui_tray_icon_dblclck: fltk::input::IntInput,
+    ui_tray_icon_mddlclck: fltk::input::IntInput,
 
     hotkeys_translate_hotkey: Input,
     hotkeys_dict_hotkey: Input,
@@ -182,8 +185,8 @@ impl GeneralTab {
             ui_win_bg_color_wrapper.end();
             form_ui.fixed(&ui_win_bg_color_wrapper, 20);
 
-            let ui_win_bg2_color = Input::default().with_label("win_bg2_color");
-            form_ui.fixed(&ui_win_bg2_color, 20);
+            // let ui_win_bg2_color = Input::default().with_label("win_bg2_color");
+            // form_ui.fixed(&ui_win_bg2_color, 20);
 
             let mut ui_text_bg_color_popup_wrapper = Flex::default().row();
             let ui_text_bg_color_popup = Input::default().with_label("Text background color: ");
@@ -230,6 +233,23 @@ impl GeneralTab {
             let ui_popup_opacity = fltk::input::FloatInput::default().with_label(t!(s_popup_opacity));
             form_ui.fixed(&ui_popup_opacity, 20);
 
+            let mut ui_wrapper1 = Flex::default().row();
+            let ui_tray_icon_clck = fltk::input::IntInput::default().with_label("Tray icon click action: ");
+            ui_wrapper1.fixed(&ui_tray_icon_clck, 30);
+            let spacer = fltk::frame::Frame::default().with_label("");
+            ui_wrapper1.fixed(&spacer, 200);
+            let ui_tray_icon_dblclck = fltk::input::IntInput::default().with_label("Tray icon double-click action: ");
+            ui_wrapper1.fixed(&ui_tray_icon_dblclck, 30);
+            let spacer = fltk::frame::Frame::default().with_label("");
+            ui_wrapper1.fixed(&spacer, 200);
+            let ui_tray_icon_mddlclck = fltk::input::IntInput::default().with_label("Tray icon middle-click action: ");
+            ui_wrapper1.fixed(&ui_tray_icon_mddlclck, 30);
+            ui_wrapper1.end();
+            form_ui.fixed(&ui_wrapper1, 20);
+
+            let ui_wrapper1_c = fltk::frame::Frame::default().with_align(fltk::enums::Align::Inside | fltk::enums::Align::LeftTop).with_label("(0 - no action, 1 - main win., 2 - transl. popup, 3 - dict. popup, 4 - activate mouse mode)");
+            form_ui.fixed(&ui_wrapper1_c, 20);
+            
             let ui_no_tooltips = fltk::button::CheckButton::default().with_label(t_s2!(s_no_toolips));
             form_ui.fixed(&ui_no_tooltips, 25);
 
@@ -245,12 +265,16 @@ impl GeneralTab {
 
             let ui_hide_after_copy = fltk::button::CheckButton::default().with_label("  Hide popup after copy/replace");
             form_ui.fixed(&ui_hide_after_copy, 25);
+
+            let mut ui_wrapper0 = Flex::default().row();
             let ui_show_copy_btn = fltk::button::CheckButton::default().with_label("  Show copy button");
-            form_ui.fixed(&ui_show_copy_btn, 25);
+            ui_wrapper0.fixed(&ui_show_copy_btn, 200);
             let ui_show_replace_btn = fltk::button::CheckButton::default().with_label("  Show replace button");
-            form_ui.fixed(&ui_show_replace_btn, 25);
+            ui_wrapper0.fixed(&ui_show_replace_btn, 200);
             let ui_show_history_btns = fltk::button::CheckButton::default().with_label("  Show history buttons");
-            form_ui.fixed(&ui_show_history_btns, 25);
+            ui_wrapper0.fixed(&ui_show_history_btns, 200);
+            ui_wrapper0.end();
+            form_ui.fixed(&ui_wrapper0, 25);          
 
             form_ui.end();
             tab_general_ui.end();
@@ -500,6 +524,9 @@ impl GeneralTab {
                 ui_show_replace_btn,
                 ui_show_copy_btn,
                 ui_show_history_btns,
+                ui_tray_icon_clck,
+                ui_tray_icon_dblclck,
+                ui_tray_icon_mddlclck,
 
                 hotkeys_translate_hotkey,
                 hotkeys_dict_hotkey,
@@ -618,6 +645,9 @@ impl GeneralTab {
                 self.ui_show_replace_btn.set_value(data_all.borrow().show_replace_btn);
                 self.ui_show_copy_btn.set_value(data_all.borrow().show_copy_btn);
                 self.ui_show_history_btns.set_value(data_all.borrow().show_history_btns);
+                self.ui_tray_icon_clck.set_value(&data_all.borrow().tray_icon_clck.to_string());
+                self.ui_tray_icon_dblclck.set_value(&data_all.borrow().tray_icon_dblclck.to_string());
+                self.ui_tray_icon_mddlclck.set_value(&data_all.borrow().tray_icon_mddlclck.to_string());
 
                 self.ui_enable_fltk_dpi_scaling.set_callback({
                     let data = data_all.clone();                
@@ -714,6 +744,24 @@ impl GeneralTab {
                     let data = data_all.clone();                
                     move |i| {
                         data.borrow_mut().show_history_btns = i.value();                   
+                    }
+                });
+                self.ui_tray_icon_clck.set_callback({
+                    let data = data_all.clone();
+                    move |i| {
+                        data.borrow_mut().tray_icon_clck = i.value().parse::<i32>().unwrap_or(0);
+                    }
+                });
+                self.ui_tray_icon_dblclck.set_callback({
+                    let data = data_all.clone();
+                    move |i| {
+                        data.borrow_mut().tray_icon_dblclck = i.value().parse::<i32>().unwrap_or(1);
+                    }
+                });
+                self.ui_tray_icon_mddlclck.set_callback({
+                    let data = data_all.clone();
+                    move |i| {
+                        data.borrow_mut().tray_icon_mddlclck = i.value().parse::<i32>().unwrap_or(0);
                     }
                 });
 

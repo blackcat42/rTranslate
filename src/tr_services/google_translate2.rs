@@ -109,6 +109,7 @@ fn send_tr_request(srvc_uid: &str, selected_text: String, src_lang: Lang, target
 
 
     //TODO: /v1/translateHtml does not preserve line breaks (and if we put an array of strings, they will not share context)
+    //TODO: (upd) <pre> or <br> also break the context?
 
     //let selected_text: String = selected_text.lines().map(|s| serde_json::to_string(s).unwrap_or("\"\"".to_string())).filter(|item| *item != "\"\"".to_string()).collect::<Vec<String>>().join(","); //array of strings (serialized)
     let selected_text = format!("<pre>{}</pre>", selected_text);
