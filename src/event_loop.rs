@@ -175,8 +175,8 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                                 let _ = app_state.set_src_text(&src_text, true, false);
                                 let _ = app_state.translate(true, false);
                                 let _ = app_state.request_dict_entry(true, false);
-                                app_view.set_tts_browser_data(tts_arr);
-                                app_view.set_dict_assets_browser_data(prnn_arr);
+                                app_view.update_tts_browser(tts_arr);
+                                app_view.update_dict_assets_browser(prnn_arr);
                             }
                             Err(e) => {
                                 app_view.set_status(e.to_string().as_str(), true, false);
@@ -281,17 +281,7 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                     AppEvent::SetStatus(text, is_error, is_dict) => {
                         app_view.set_status(&text, is_error, is_dict);
                     }
-                    AppEvent::Message(text) => {
-                        app_message(&text);
-                        //TODO: use winapi and raw window handle? native dialog?
-                        // if !app_view.main_win.window.shown() {
-                        //     app_view.main_win.window.show();
-                        //     app_message(&text);
-                        //     app_view.main_win.window.hide();
-                        // } else {
-                        //     app_message(&text);
-                        // }                             
-                    }
+                    
                     AppEvent::CloseSettings => {
                         if let Some(ref mut s) = app_view.settings_win {
                             s.window.hide();
@@ -340,7 +330,7 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         }
                     }
                     AppEvent::HotKey(e) => 'hotkey_arm: {
-                        dbg!(e);
+                        //dbg!(e);
                         if e.state == HotKeyState::Released {
                             #[allow(clippy::needless_late_init)]
                             let is_dict: bool;
@@ -427,10 +417,8 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                                 app_view.set_status(set_src_error.to_string().as_str(), true, false);
                                 break 'translate_arm;
                         }
-                        if should_update {
-                            if let Ok(h) = app_state.get_history_entries() {
-                                app_view.update_history_browser(h);
-                            }
+                        if should_update && let Ok(h) = app_state.get_history_entries() {
+                            app_view.update_history_browser(h);
                         }
                         if let Err(error) = app_state.translate(fail_if_not_exist, force) {
                             app_sender.send(AppEvent::SetReady(Some(error.to_string()), false));
@@ -452,10 +440,8 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                                 break 'request_dict_arm;
                             }
                         }
-                        if should_update {
-                            if let Ok(h) = app_state.get_history_entries() {
-                                app_view.update_history_browser(h);
-                            }
+                        if should_update && let Ok(h) = app_state.get_history_entries() {
+                            app_view.update_history_browser(h);
                         }
                         if let Err(error) = app_state.request_dict_entry(fail_if_not_exist, force) {
                             app_sender.send(AppEvent::SetReady(Some(error.to_string()), true));
@@ -614,7 +600,8 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                     }
 
                     AppEvent::Previous(is_dict) => {
-                        if let Ok(prev_text) = app_state.find_prev_src(app_state.src_id) {
+                        let src_id = if is_dict { app_state.src_id_dict } else { app_state.src_id };
+                        if let Ok(prev_text) = app_state.find_prev_src(src_id) {
                             
                             if !is_dict {
                                 let _ = app_state.set_src_text(&prev_text, false, false);
@@ -636,7 +623,8 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         }
                     }
                     AppEvent::Next(is_dict) => {
-                        if let Ok(prev_text) = app_state.find_next_src(app_state.src_id) {
+                        let src_id = if is_dict { app_state.src_id_dict } else { app_state.src_id };
+                        if let Ok(prev_text) = app_state.find_next_src(src_id) {
                             
                             if !is_dict {
                                 let _ = app_state.set_src_text(&prev_text, false, false);

@@ -61,7 +61,7 @@ impl TTService for NTTS {
     }
     fn generate(&mut self, text: String, src_id: i64, speaker_uid: String, _lang: crate::types::Lang) -> Result<()> {
         if self.is_running.load(Ordering::SeqCst) {
-            self.s.send(AppEvent::Message("tts service is still running".into()));
+            crate::utils::helpers::app_message("tts service is still running");
             //self.s.send(AppEvent::SetStatus("error: tts service is still running".into(), false, false));
             return Err(anyhow!("tts service is still running"));
         }

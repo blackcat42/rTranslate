@@ -600,13 +600,13 @@ impl AppView {
         });
     }
 
-    pub fn set_tts_browser_data(&mut self, data: Vec<TTSource>) {
+    pub fn update_tts_browser(&mut self, data: Vec<TTSource>) {
         self.main_win.tts_browser.clear();
         for item in data {
             self.main_win.tts_browser.add_with_data(item.voice.as_ref(), item.path);
         }
     }
-    pub fn set_dict_assets_browser_data(&mut self, data: Vec<PRNNSource>) {
+    pub fn update_dict_assets_browser(&mut self, data: Vec<PRNNSource>) {
         self.main_win.dict_assets_browser.clear();
         for item in data {
             let name = format!("{}: {}", item.service, item.path);

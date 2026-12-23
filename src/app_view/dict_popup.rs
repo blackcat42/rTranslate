@@ -389,7 +389,7 @@ impl DictPopupView {
                     if fltk::app::event_mouse_button() == fltk::app::MouseButton::Left {
                         if GLOBAL_SETTINGS.prnn_button_dropdown {
                             let current_data = state_cb.borrow();
-                            dbg!(&*current_data);
+                            //dbg!(&*current_data);
                             if let Some(path) = &*current_data {
                                 s.send(AppEvent::PlayAudio(path.to_string(), true));
                             } else if let Some(item) = prnn_button_dict.menu()

@@ -94,7 +94,7 @@ impl Translator for OA {
         if !self.is_running.load(Ordering::SeqCst) {
             if self.options.openai_api_key.is_empty() && self.options.api_key_requied {
                 let msg = format!("{} service requires an API key. Get one at {}", self.get_name(), self.options.api_key_url);
-                self.app_sender.send(AppEvent::Message(msg.clone().into()));
+                crate::utils::helpers::app_message(&msg);
                 self.app_sender.send(AppEvent::SetReady(Some(msg), false));
                 return;
             }
@@ -299,7 +299,7 @@ fn send_tr_request_stream(
         extra
     };
     let body = serde_json::to_string(&body)?;
-    dbg!(&body);
+    //dbg!(&body);
     //panic!("");
 
     let mut headers = std::collections::HashMap::new();

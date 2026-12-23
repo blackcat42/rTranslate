@@ -60,7 +60,6 @@ pub enum AppEvent {
     TerminateAll,
     SetReady(Option<String>, bool),
     SetStatus(Box<str>, bool, bool),
-    Message(Box<str>),
     WriteSettingsAndRestart(Box<Settings>),
     CloseSettings,
     BackupSettings,

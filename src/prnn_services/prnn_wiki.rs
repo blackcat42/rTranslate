@@ -51,7 +51,7 @@ impl PRNNService for WP {
                         Ok(p_files) => {
                             //dbg!(&p_file);
                             for item in p_files.iter() {
-                                dbg!(&item);
+                                //dbg!(&item);
                                 app_sender.send(AppEvent::SavePRNN((src_id, "prnn_wiki".to_string(), item.clone() )));
                             }
                             if let Some (str1) = p_files.get(0) {
@@ -60,7 +60,7 @@ impl PRNNService for WP {
                             }
                         }
                         Err(e) => {
-                            app_sender.send(AppEvent::Message(e.to_string().into()));
+                            crate::utils::helpers::app_message(&e.to_string());
                             //app_sender.send(AppEvent::SetStatus("tts error".into(), false, true));
                         }
                     }
@@ -70,7 +70,7 @@ impl PRNNService for WP {
                 }
             });
         } else {
-            self.app_sender.send(AppEvent::Message("tts error: rate limit".into()));
+            crate::utils::helpers::app_message("tts error: rate limit");
             //self.app_sender.send(AppEvent::SetStatus("error: rate limit".into(), false, true));
         }
         Ok(())
@@ -154,7 +154,7 @@ fn send_pr_request(app_sender: fltk::app::Sender<AppEvent>, selected_text: Strin
             let matches: Vec<_> = re.captures_iter(&resp_full_text).collect();
             let matches_count = matches.len();
             for caps in matches {
-                dbg!(&caps);
+                //dbg!(&caps);
                 if let Some(inner_text) = caps.get(1) && let Some(text_filename) = caps.get(2) {
                     //adr
                     let infix = inner_text.as_str();

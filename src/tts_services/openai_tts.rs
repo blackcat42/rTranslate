@@ -84,14 +84,14 @@ impl TTService for OATTS {
     }
     fn generate(&mut self, text: String, src_id: i64, voice: String, _lang: crate::types::Lang) -> Result<()> {
         if self.is_running.load(Ordering::Relaxed) {
-            self.s.send(AppEvent::Message("tts service is still running".into()));
+            crate::utils::helpers::app_message("tts service is still running");
             //self.s.send(AppEvent::SetStatus("error: tts service is still running".into(), false, false));
             return Err(anyhow!("tts service is still running"));
         }
 
         if self.options.openai_api_key.is_empty() && self.options.api_key_requied {
             let msg = format!("{} service requires an API key. Get one at {}", self.options.name, self.options.api_key_url);
-            self.s.send(AppEvent::Message(msg.clone().into()));
+            crate::utils::helpers::app_message(&msg);
             self.s.send(AppEvent::SetReady(None, false));
             return Err(anyhow!(msg));
         }
@@ -138,7 +138,7 @@ impl TTService for OATTS {
             .expect_binary(true);
 
         let is_running = Arc::clone(&self.is_running);
-        dbg!(&client);
+        //dbg!(&client);
         std::thread::spawn(move || {
             is_running.store(true, Ordering::Relaxed);
 
@@ -158,7 +158,7 @@ impl TTService for OATTS {
                             println!("ratelimit-reset: {}", reset);
                         }
                     }
-                    dbg!(&audio_resp.status());
+                    //dbg!(&audio_resp.status());
                     if audio_resp.status().is_success() {
                         let audio_bytes = audio_resp.bytes()?;
                         let mut file = File::create(&audio_path_full)?;

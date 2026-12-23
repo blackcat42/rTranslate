@@ -52,7 +52,7 @@ impl PRNNService for GP {
                         Ok(p_files) => {
                             //dbg!(&p_file);
                             for item in p_files.iter() {
-                                dbg!(&item);
+                                //dbg!(&item);
                                 app_sender.send(AppEvent::SavePRNN((src_id, "prnn_google".to_string(), item.clone() )));
                             }
                             if let Some (str1) = p_files.get(0) {
@@ -61,7 +61,7 @@ impl PRNNService for GP {
                             }
                         }
                         Err(e) => {
-                            app_sender.send(AppEvent::Message(e.to_string().into()));
+                            crate::utils::helpers::app_message(&e.to_string());
                             //app_sender.send(AppEvent::SetStatus("tts error".into(), false, true));
                         }
                     }
@@ -71,7 +71,7 @@ impl PRNNService for GP {
                 }
             });
         } else {
-            self.app_sender.send(AppEvent::Message("tts error: rate limit".into()));
+            crate::utils::helpers::app_message("tts error: rate limit");
             //self.app_sender.send(AppEvent::SetStatus("error: rate limit".into(), false, true));
         }
         Ok(())

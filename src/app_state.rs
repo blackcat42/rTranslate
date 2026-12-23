@@ -67,6 +67,7 @@ pub struct AppState {
     pub app_sender: fltk::app::Sender<AppEvent>,
 
     pub src_id: i64, //todo u32
+    pub src_id_dict: i64,
     pub src_text: String,
     pub src_text_dict: String,
 
@@ -106,6 +107,7 @@ impl AppState {
         Self {
             app_sender,
             src_id: 0,
+            src_id_dict: 0,
             src_text: "".to_string(),
             src_text_dict: "".to_string(),
             selected_translator: "".to_string(),
@@ -516,7 +518,12 @@ impl AppState {
 
         self.app_sender.send(AppEvent::ClearUi(is_dict));
         let (text, src_id, is_fav) = self.insert_src(text, should_update)?;
-        self.src_id = src_id;
+        if !is_dict {
+            self.src_id = src_id;
+        } else {
+            self.src_id_dict = src_id;
+        }
+        
 
         if is_dict {
             self.src_text_dict = text;
@@ -699,7 +706,7 @@ impl AppState {
         let dict_entry = if force {
             None
         } else {
-            self.check_dict_cache(self.src_id, &self.selected_dict, src_lang.as_ref(), target_lang.as_ref())
+            self.check_dict_cache(self.src_id_dict, &self.selected_dict, src_lang.as_ref(), target_lang.as_ref())
         };
 
         match dict_entry {
@@ -710,7 +717,7 @@ impl AppState {
                     dict_name = d.get_name().to_string();
                 }
                 self.app_sender.send(AppEvent::UpdateUiDict(UIStateDict {
-                    src_id: Some(self.src_id),
+                    src_id: Some(self.src_id_dict),
                     src_text_dict: selected_text,
                     dict_uid: Some(dict_uid), 
                     dict_name: Some(dict_name), 
@@ -726,7 +733,7 @@ impl AppState {
                     return Err(anyhow!("no cached results for selected dictionary"));
                 } else if let Some(dict) = self.dictionaries.get_mut(self.selected_dict.as_str()) {
                     dict.translate(
-                        self.src_id,
+                        self.src_id_dict,
                         selected_text,
                         src_lang.clone(),
                         target_lang.clone()
