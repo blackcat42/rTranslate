@@ -168,24 +168,20 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         app_view.transl_popup.stop_button.hide();
                     }
 
-                    AppEvent::UpdateHistoryBrowserView(state) => {
-                        app_view.update_history_browser(state);
-                    }
-                    AppEvent::UpdateFavBrowserView(state) => {
-                        app_view.update_fav_browser(state);
-                    }
-                    AppEvent::UpdateTTSBrowser(src_text, tts_arr, prnn_arr) => {
-                        let _ = app_state.set_src_text(&src_text, false, false);
-                        let _ = app_state.set_src_text(&src_text, true, false);
-                        let _ = app_state.translate(true, false);
-                        let _ = app_state.request_dict_entry(true, false);
-                        app_view.set_tts_browser_data(tts_arr);
-                        app_view.set_dict_assets_browser_data(prnn_arr);
-                    }
                     AppEvent::UpdateTTState(id) => {
-                        if let Err(e) = app_state.update_tts_list(id) {
-                            app_view.set_status(e.to_string().as_str(), true, false);
-                        };
+                        match app_state.get_tts_entries(id) {
+                            Ok((src_text, tts_arr, prnn_arr)) => {
+                                let _ = app_state.set_src_text(&src_text, false, false);
+                                let _ = app_state.set_src_text(&src_text, true, false);
+                                let _ = app_state.translate(true, false);
+                                let _ = app_state.request_dict_entry(true, false);
+                                app_view.set_tts_browser_data(tts_arr);
+                                app_view.set_dict_assets_browser_data(prnn_arr);
+                            }
+                            Err(e) => {
+                                app_view.set_status(e.to_string().as_str(), true, false);
+                            }
+                        }
                     }
                     AppEvent::SetSrcLang(lng) => {
                         app_state.selected_src = lng.clone();
@@ -199,19 +195,19 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                     }
                     AppEvent::ToggleSplitView(force) => {
                         if !force {
-                            if app_state.split_view < 2 {
-                                app_state.split_view += 1;
-                                app_state.split_view_global = app_state.split_view;
+                            if app_view.split_view < 2 {
+                                app_view.split_view += 1;
+                                app_view.split_view_global = app_view.split_view;
                             } else {
-                                app_state.split_view = 0;
-                                app_state.split_view_global = 0;
+                                app_view.split_view = 0;
+                                app_view.split_view_global = 0;
                             }
                         } else {
-                            app_state.split_view = if (1..=2).contains(&app_state.split_view_global) { 
-                                app_state.split_view_global 
+                            app_view.split_view = if (1..=2).contains(&app_view.split_view_global) { 
+                                app_view.split_view_global 
                             } else { 1 };
                         }
-                        app_view.set_split_view(app_state.split_view);
+                        app_view.update_split_view(false);
                     }
                     AppEvent::SetTranslator(translator) => {
                         app_state.selected_translator = translator.clone();
@@ -219,13 +215,13 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                             let tr_name = tr_struct.get_name();
                             let force_split_view = tr_struct.get_opts().force_split_view;
                             if force_split_view {
-                                app_state.split_view = if (1..=2).contains(&app_state.split_view_global) { 
-                                    app_state.split_view_global 
+                                app_view.split_view = if (1..=2).contains(&app_view.split_view_global) { 
+                                    app_view.split_view_global 
                                 } else { 1 };
-                                app_view.set_split_view(app_state.split_view);
+                                app_view.update_split_view(false);
                             } else {
-                                app_state.split_view = app_state.split_view_global;
-                                app_view.set_split_view(app_state.split_view_global);
+                                app_view.split_view = app_view.split_view_global;
+                                app_view.update_split_view(true);
                             }
                             app_view.set_translator(tr_name, translator.as_str());
                         }
@@ -263,17 +259,23 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         } else {
                             let _ = app_state.toggle_fav(&app_view.transl_popup.src, is_dict);
                         }
-                        let _ = app_state.update_fav_browser();
+                        if let Ok(favs) = app_state.get_fav_entries() {
+                            app_view.update_fav_browser(favs);
+                        }
                     }
 
                     AppEvent::SaveTranslation(tr_result) => {
                         let _ = app_state.insert_transl(tr_result);
-                        let _ = app_state.update_history_browser();
+                        if let Ok(h) = app_state.get_history_entries() {
+                            app_view.update_history_browser(h);
+                        }
                         
                     }
                     AppEvent::SaveDictEntry(dict_result) => {
                         let _ = app_state.insert_dict_entry(dict_result);
-                        let _ = app_state.update_history_browser(); 
+                        if let Ok(h) = app_state.get_history_entries() {
+                            app_view.update_history_browser(h);
+                        }
                     }
 
                     AppEvent::SetStatus(text, is_error, is_dict) => {
@@ -391,9 +393,13 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                             app_view.set_status(set_src_error.to_string().as_str(), true, is_dict);
                             app_view.show_popup(is_dict, hotspot);
                         } else {
+                            if let Ok(h) = app_state.get_history_entries() {
+                                app_view.update_history_browser(h);
+                            }
+                            
                             app_view.show_popup(is_dict, hotspot);
                             //app_view.clear_ui(is_dict); //clear status, title and translation buffer
-                            if app_state.split_view > 0 && !is_dict {
+                            if app_view.split_view > 0 && !is_dict {
                                 break 'translate_text_arm;
                             }
                             if !is_dict {
@@ -412,7 +418,7 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                         //app_view.clear_ui(false);
                         //dbg!(app_state.split_view);
                         //dbg!(check_buf);
-                        if app_state.split_view > 0 && !check_buf && !force {
+                        if app_view.split_view > 0 && !check_buf && !force {
                             fail_if_not_exist = true;
                         }
                         let should_update = !fail_if_not_exist;
@@ -420,6 +426,11 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                             && let Err(set_src_error) = app_state.set_src_text(&app_view.src_buf.text(), false, should_update) {
                                 app_view.set_status(set_src_error.to_string().as_str(), true, false);
                                 break 'translate_arm;
+                        }
+                        if should_update {
+                            if let Ok(h) = app_state.get_history_entries() {
+                                app_view.update_history_browser(h);
+                            }
                         }
                         if let Err(error) = app_state.translate(fail_if_not_exist, force) {
                             app_sender.send(AppEvent::SetReady(Some(error.to_string()), false));
@@ -439,6 +450,11 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                             if let Err(set_src_error) = app_state.set_src_text(&app_view.src_buf.text(), true, should_update) {
                                 app_view.set_status(set_src_error.to_string().as_str(), true, true);
                                 break 'request_dict_arm;
+                            }
+                        }
+                        if should_update {
+                            if let Ok(h) = app_state.get_history_entries() {
+                                app_view.update_history_browser(h);
                             }
                         }
                         if let Err(error) = app_state.request_dict_entry(fail_if_not_exist, force) {
@@ -592,7 +608,9 @@ pub fn run(app: app::App, app_sender: app::Sender<AppEvent>, app_receiver: app::
                     }
                     AppEvent::SaveSrcText(s) => {
                         let _ = app_state.insert_src(&s, true);
-                        let _ = app_state.update_history_browser();
+                        if let Ok(h) = app_state.get_history_entries() {
+                            app_view.update_history_browser(h);
+                        }
                     }
 
                     AppEvent::Previous(is_dict) => {

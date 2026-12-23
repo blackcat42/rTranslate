@@ -70,10 +70,7 @@ pub enum AppEvent {
     UpdateUiDict(UIStateDict, bool),
     ClearUi(bool),
 
-
-    UpdateHistoryBrowserView(Vec<TranslSource>),
-    UpdateFavBrowserView(Vec<TranslSource>),
-    UpdateTTSBrowser(String, Vec<TTSource>, Vec<PRNNSource>),
+    //UpdateTTSBrowser(String, Vec<TTSource>, Vec<PRNNSource>),
 
     SetSrcLang(Lang),
     SetTargetLang(Lang),

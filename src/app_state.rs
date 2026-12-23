@@ -79,9 +79,6 @@ pub struct AppState {
     pub selected_src: Lang,
     pub selected_target: Lang,
 
-    pub split_view: u8,
-    pub split_view_global: u8,
-
     pub translators: HashMap<String, Box<dyn Translator>>,
     pub dictionaries: HashMap<String, Box<dyn Dictionary>>,
     pub tts_services: HashMap<String, Box<dyn TTService>>,
@@ -118,8 +115,6 @@ impl AppState {
             selected_prnn_source: "".to_string(),
             selected_src: Lang::from_str(GLOBAL_SETTINGS.pinned_src_languages.first().unwrap_or(&"en".to_string())).unwrap_or(Lang::En),
             selected_target: Lang::from_str(GLOBAL_SETTINGS.pinned_target_languages.first().unwrap_or(&"ru".to_string())).unwrap_or(Lang::Ru),
-            split_view: 1,
-            split_view_global: 0,
 
             db: conn,
             src_preprocessing_regex,
@@ -388,15 +383,15 @@ impl AppState {
     }
     
 
-    pub fn update_fav_browser(&mut self) -> Result<()> {
+    pub fn get_fav_entries(&mut self) -> Result<Vec<TranslSource>> {
         let db_ref = &self.db;
         if !GLOBAL_SETTINGS.use_db || db_ref.is_none() {
-            return Ok(());
+            return Err(anyhow!("no db support"));
         }
 
         if let Some(db) = db_ref {
             let mut data_pr = db.prepare(
-                "SELECT id, text FROM src WHERE src.fav = TRUE ORDER BY id DESC LIMIT 50", //TODO: limit from settings
+                "SELECT id, text FROM src WHERE src.fav = TRUE ORDER BY id DESC LIMIT 500", //TODO: limit from settings
             )?;
 
             let data = data_pr.query_map([], |row| {
@@ -417,23 +412,22 @@ impl AppState {
                 transl_arr.push(TranslSource {id: item.id, text: row});
             }
 
-            //dbg!(&transl_arr);
-            self.app_sender.send(AppEvent::UpdateFavBrowserView(transl_arr));
-            Ok(())
+            //self.app_sender.send(AppEvent::UpdateFavBrowserView(transl_arr));
+            Ok(transl_arr)
         } else {
-            Ok(())
+            Err(anyhow!("no db support"))
         }
     }
 
-    pub fn update_history_browser(&mut self) -> Result<()> {
+    pub fn get_history_entries(&mut self) -> Result<Vec<TranslSource>> {
         let db_ref = &self.db;
         if !GLOBAL_SETTINGS.use_db || db_ref.is_none() {
-            return Ok(());
+            return Err(anyhow!("no db support"));
         }
 
         if let Some(db) = db_ref {
             let mut data_pr = db.prepare(
-                "SELECT id, text FROM src ORDER BY updated_at DESC LIMIT 50", //TODO: limit from settings
+                "SELECT id, text FROM src ORDER BY updated_at DESC LIMIT 100", //TODO: limit from settings
             )?;
 
             let data = data_pr.query_map([], |row| {
@@ -454,17 +448,17 @@ impl AppState {
                 transl_arr.push(TranslSource {id: item.id, text: row});
             }
 
-            self.app_sender.send(AppEvent::UpdateHistoryBrowserView(transl_arr));
-            Ok(())
+            //self.app_sender.send(AppEvent::UpdateHistoryBrowserView(transl_arr));
+            Ok(transl_arr)
         } else {
-            Ok(())
+            Err(anyhow!("no db support"))
         }
     }
 
-    pub fn update_tts_list(&mut self, src_id: i32) -> Result<()> {
+    pub fn get_tts_entries(&mut self, src_id: i32) -> Result<(String, Vec<TTSource>, Vec<PRNNSource>)> {
         let db_ref = &self.db;
         if !GLOBAL_SETTINGS.use_db || db_ref.is_none() {
-            return Ok(());
+            return Err(anyhow!("no db support"));
         }
         
         if let Some(db) = db_ref {
@@ -510,10 +504,12 @@ impl AppState {
                 let item = item?;
                 prnn_arr.push(item);
             }
-
-            self.app_sender.send(AppEvent::UpdateTTSBrowser(src_text, tts_arr, prnn_arr));
-        };
-        Ok(())
+            Ok((src_text, tts_arr, prnn_arr))
+            //self.app_sender.send(AppEvent::UpdateTTSBrowser(src_text, tts_arr, prnn_arr));
+        } else {
+            Err(anyhow!("no db support"))
+        }
+        //Ok(())
     }
 
     pub fn set_src_text(&mut self, text: &str, is_dict: bool, should_update: bool) -> Result<()> {
@@ -632,9 +628,6 @@ impl AppState {
                 if let Some(tr) = self.translators.get(tr_uid.as_str()) {
                     tr_name = tr.get_name().to_string();
                 }
-                if !fail_if_not_exist {
-                    let _ = self.update_history_browser();
-                }
                 self.app_sender.send(AppEvent::UpdateUi(UIState {
                     src_text: selected_text,
                     tr_uid: Some(tr_uid), 
@@ -715,9 +708,6 @@ impl AppState {
                 let mut dict_name = "".to_string();
                 if let Some(d) = self.dictionaries.get(dict_uid.as_str()) {
                     dict_name = d.get_name().to_string();
-                }
-                if !fail_if_not_exist {
-                    let _ = self.update_history_browser();
                 }
                 self.app_sender.send(AppEvent::UpdateUiDict(UIStateDict {
                     src_id: Some(self.src_id),

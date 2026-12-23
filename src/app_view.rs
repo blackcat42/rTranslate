@@ -71,6 +71,8 @@ pub struct AppView {
     //s_buf: text::TextBuffer,
     is_processing: Arc<AtomicBool>,
     is_streaming: Arc<AtomicBool>,
+    pub split_view: u8,
+    pub split_view_global: u8,
 
     tts_win: fltk::window::Window,
 }
@@ -262,7 +264,9 @@ impl AppView {
 
             is_processing: Arc::new(AtomicBool::new(false)),
             is_streaming: Arc::new(AtomicBool::new(false)),
-
+            split_view: 1,
+            split_view_global: 0,
+            
             tts_win
         }
     }
@@ -636,8 +640,8 @@ impl AppView {
         app::awake();
     }
 
-    pub fn set_split_view(&mut self, flag: u8) {
-        //dbg!(&flag);
+    pub fn update_split_view(&mut self, is_global: bool) {
+        let flag = if is_global { self.split_view_global } else { self.split_view };
         if flag == 1 {
             self.transl_popup.txt_src_popup.show();
             self.transl_popup.flex_divider.show();
@@ -670,9 +674,8 @@ impl AppView {
         //self.transl_popup.flex_textarea.recalc();
         //self.transl_popup.flex_divider.layout();
         //self.transl_popup.win_popup.redraw();
-        
-        
     }
+
     pub fn set_src_lang(&mut self, from: Lang) {
         if let Some(item) = self.main_win.lang_choice_from.find_item(from.name()) {
             self.main_win.lang_choice_from.set_item(&item);

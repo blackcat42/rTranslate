@@ -204,15 +204,19 @@ fn main() {
     
     app_state.init_services();
 
-    let _ = app_state.update_history_browser();
-    let _ = app_state.update_fav_browser();
+    if let Ok(h) = app_state.get_history_entries() {
+        app_view.update_history_browser(h);
+    }
+    if let Ok(favs) = app_state.get_fav_entries() {
+        app_view.update_fav_browser(favs);
+    }
 
     if (0..=2).contains(&UICONFIG.split_view_global) {
-        app_state.split_view_global = UICONFIG.split_view_global;
+        app_view.split_view_global = UICONFIG.split_view_global;
     }
     if (0..=2).contains(&UICONFIG.split_view) {
-        app_state.split_view = UICONFIG.split_view;
-        app_view.set_split_view(app_state.split_view);
+        app_view.split_view = UICONFIG.split_view;
+        app_view.update_split_view(false);
     }
 
     if RE_UID.is_match(&UICONFIG.selected_src) {
@@ -294,8 +298,8 @@ fn main() {
     config.selected_src = app_state.selected_src.as_ref().to_string();
     config.selected_target = app_state.selected_target.as_ref().to_string();
 
-    config.split_view = app_state.split_view;
-    config.split_view_global = app_state.split_view_global;
+    config.split_view = app_view.split_view;
+    config.split_view_global = app_view.split_view_global;
 
     config.main_window_w = app_view.main_win.window.width();
     config.main_window_h = app_view.main_win.window.height();
